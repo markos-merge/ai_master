@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://btlox7tom7esg"]
+
+[ext_resource type="Script" uid="uid://buwijf2pjsrl4" path="res://collision_world_3d.gd" id="1_cw3d"]
+[ext_resource type="PackedScene" uid="uid://c8m4pn2xq7v1k" path="res://force_emitting_particle_3d.tscn" id="3_fe3d"]
+
+[sub_resource type="Environment" id="Environment_3d"]
+background_mode = 1
+background_color = Color(0.03, 0.04, 0.07, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.4, 0.45, 0.55, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_bounds"]
+size = Vector3(600, 600, 600)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bounds"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.25, 0.5, 1, 0.06)
+
+[node name="CollisionWorld3D" type="Node3D" unique_id=831552865]
+script = ExtResource("1_cw3d")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=905849225]
+transform = Transform3D(0.844509, -0.195174, 0.498711, 0, 0.931226, 0.364442, -0.535542, -0.307775, 0.786428, 520, 380, 820)
+current = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1299303287]
+environment = SubResource("Environment_3d")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=755708121]
+transform = Transform3D(0.7648422, 0.5046331, -0.40045208, 2.2794074e-08, 0.62161, 0.7833269, 0.64421767, -0.5991215, 0.4754335, 0, 0, 0)
+shadow_enabled = true
+
+[node name="SpawnTimer" type="Timer" parent="." unique_id=1185913840]
+wait_time = 0.3
+
+[node name="BoxBounds" type="MeshInstance3D" parent="." unique_id=67260962]
+mesh = SubResource("BoxMesh_bounds")
+surface_material_override/0 = SubResource("StandardMaterial3D_bounds")
+
+[node name="force_emitter" parent="." unique_id=1092436744 instance=ExtResource("3_fe3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 220, 0, 0)
+
+[node name="AreaLight3D" type="AreaLight3D" parent="." unique_id=2028632703]
+transform = Transform3D(92.90606, 34.619656, -13.036235, -31.526264, 92.53442, 21.058893, 19.35352, -15.455151, 96.88436, 0, 0, 0)

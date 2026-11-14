@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://c2hol8gsn3xk4"]
+
+[ext_resource type="Script" uid="uid://wgudah2iy5ps" path="res://main.gd" id="1_0xm2m"]
+[ext_resource type="Script" uid="uid://cca3g58w4oj5m" path="res://collision_button.gd" id="2_0xm2m"]
+[ext_resource type="Script" uid="uid://dtgqqt01i5o6s" path="res://collision_world_3d_button.gd" id="3_0xm2m"]
+
+[node name="Main" type="Node2D" unique_id=1291768133]
+script = ExtResource("1_0xm2m")
+
+[node name="SPSteering" type="Node2D" parent="." unique_id=1833397964]
+
+[node name="MasterGui" type="CanvasLayer" parent="." unique_id=467495318]
+
+[node name="Panel" type="Panel" parent="MasterGui" unique_id=441126692]
+offset_left = 91.0
+offset_top = 176.0
+offset_right = 360.0
+offset_bottom = 468.0
+
+[node name="GridContainer2" type="GridContainer" parent="MasterGui" unique_id=1623411102]
+offset_left = 2.0
+offset_top = 98.0
+offset_right = 42.0
+offset_bottom = 138.0
+
+[node name="GridContainer" type="GridContainer" parent="MasterGui" unique_id=295927997]
+offset_left = 101.0
+offset_top = 183.0
+offset_right = 340.0
+offset_bottom = 249.0
+theme_override_constants/h_separation = 8
+columns = 2
+
+[node name="CollisionLabel" type="Label" parent="MasterGui/GridContainer" unique_id=1085951807]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Collision"
+vertical_alignment = 1
+
+[node name="CollisionButton" type="Button" parent="MasterGui/GridContainer" unique_id=296284939]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+script = ExtResource("2_0xm2m")
+
+[node name="Collision3DLabel" type="Label" parent="MasterGui/GridContainer" unique_id=1085951808]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Collision 3D"
+vertical_alignment = 1
+
+[node name="CollisionWorld3DButton" type="Button" parent="MasterGui/GridContainer" unique_id=296284940]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "CollisionWorld3D"
+script = ExtResource("3_0xm2m")
+
+[node name="BehaviourLabel" type="Label" parent="MasterGui/GridContainer" unique_id=1506444543]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SPBehabiour"
+vertical_alignment = 1
+
+[node name="BehaviourButton" type="Button" parent="MasterGui/GridContainer" unique_id=1008037238]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+
+[connection signal="pressed" from="MasterGui/GridContainer/CollisionButton" to="MasterGui/GridContainer/CollisionButton" method="_on_pressed"]
+[connection signal="pressed" from="MasterGui/GridContainer/CollisionWorld3DButton" to="MasterGui/GridContainer/CollisionWorld3DButton" method="_on_pressed"]

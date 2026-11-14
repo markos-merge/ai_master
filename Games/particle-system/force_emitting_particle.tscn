@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://csm5p6g7tub6v"]
+
+[ext_resource type="Script" uid="uid://crgp13xmt80nc" path="res://force_emitting_particle.gd" id="1_pxwo7"]
+[ext_resource type="Texture2D" uid="uid://dmptihrfgq0t" path="res://drawing_white.svg" id="2_pxwo7"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_wgj6k"]
+radius = 8.062258
+
+[node name="force_emitting_particle" type="CharacterBody2D" unique_id=905042277]
+collision_layer = 2
+collision_mask = 2
+script = ExtResource("1_pxwo7")
+metadata/is_player = false
+
+[node name="particle_render" type="Node2D" parent="." unique_id=995835421]
+
+[node name="Coloriser" type="Node2D" parent="particle_render" unique_id=1488841862]
+modulate = Color(0.26659697, 0.21768488, 1.4195247, 1)
+
+[node name="Sprite2D" type="Sprite2D" parent="particle_render/Coloriser" unique_id=1799362230]
+scale = Vector2(0.5, 0.46875)
+texture = ExtResource("2_pxwo7")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1146772900]
+shape = SubResource("CircleShape2D_wgj6k")
