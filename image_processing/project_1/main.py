@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (
 )
 
 from part2 import Part2Page
+from part3 import Part3Page
 from ui_common import (
     IMAGE_FILTER, CollapsiblePanel, ScaledPixmapLabel, array_to_pixmap,
 )
@@ -64,7 +65,6 @@ class TableModel(QtCore.QAbstractTableModel):
         self.endResetModel()
 
     def set_size(self, n, fill=0):
-        """Reshape to n x n, keeping the values that still fit."""
         old = self._data
         new = np.full((n, n), fill, dtype=old.dtype)
         rows = min(old.shape[0], n)
@@ -73,6 +73,49 @@ class TableModel(QtCore.QAbstractTableModel):
         self.beginResetModel()
         self._data = new
         self.endResetModel()
+
+
+class PowerOfTwoSpinBox(QtWidgets.QSpinBox):
+    def __init__(self, maximum, parent=None):
+        super().__init__(parent)
+        self._allowed = []
+        value = 1
+        while value <= maximum:
+            self._allowed.append(value)
+            value *= 2
+        self.setRange(1, self._allowed[-1])
+        self.setKeyboardTracking(False)
+
+    def _allowed_index(self, value):
+        if value in self._allowed:
+            return self._allowed.index(value)
+        return min(range(len(self._allowed)),
+                   key=lambda index: abs(self._allowed[index] - value))
+
+    def stepBy(self, steps):
+        index = self._allowed_index(self.value()) + steps
+        index = max(0, min(len(self._allowed) - 1, index))
+        self.setValue(self._allowed[index])
+
+    def valueFromText(self, text):
+        try:
+            value = int(text.strip())
+        except ValueError:
+            return self.value()
+        return min(self._allowed, key=lambda allowed: abs(allowed - value))
+
+    def textFromValue(self, value):
+        return str(value)
+
+    def fixup(self, text):
+        return str(self.valueFromText(text))
+
+
+def scale_passes(factor):
+    factor = int(factor)
+    if factor < 1 or factor & (factor - 1):
+        raise ValueError("scale factor must be a positive power of two")
+    return factor.bit_length() - 1
 
 
 class MainWindow(QMainWindow):
@@ -112,10 +155,10 @@ class MainWindow(QMainWindow):
         self.info_layout.addWidget(self.info_label)
         self.info_layout.addStretch(1)
 
-        # Outer tabs: Part 1 holds the whole workspace, Part 2 is the next part.
         self.main_tabs = QtWidgets.QTabWidget(self)
         self.part1_page = QWidget(self)
         self.part2_page = Part2Page(self.image_path, self)
+        self.part3_page = Part3Page(self)
 
         self.tabs = QtWidgets.QTabWidget(self)
         self.surface_page = QWidget(self)
@@ -133,6 +176,8 @@ class MainWindow(QMainWindow):
         self._camera_sync = False
         self.height_result = None
         self.result_format = None
+        self.last_process = None
+        self.last_result = None
 
         self.path_label = QLabel("File path", self)
         self.line_edit = QLineEdit(self)
@@ -170,11 +215,11 @@ class MainWindow(QMainWindow):
 
         self.downsample_row = QWidget(self)
         self.downsample_label = QLabel("Downsample factor", self)
-        self.downsample_spin = QtWidgets.QSpinBox(self)
+        self.downsample_spin = PowerOfTwoSpinBox(16, self)
 
         self.upsample_row = QWidget(self)
         self.upsample_label = QLabel("Upsample factor", self)
-        self.upsample_spin = QtWidgets.QSpinBox(self)
+        self.upsample_spin = PowerOfTwoSpinBox(8, self)
 
         self.upsample_method_row = QWidget(self)
         self.upsample_method_label = QLabel("Interpolation", self)
@@ -252,11 +297,12 @@ class MainWindow(QMainWindow):
         self.mode_label.setAlignment(
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         self.mode_combo.addItems(
-            ["Plain filtering", "Downsampling", "Upsampling"])
+            ["Plain filtering", "Downsampling", "Downsample + Upsample", "Upsampling"])
         self.mode_combo.setToolTip(
             "Plain filtering - convolve the image with the kernel.\n"
-            "Downsampling - keep every n-th pixel, then filter.\n"
-            "Upsampling - enlarge the image, no filtering.")
+            "Downsampling - filter with the kernel, then halve by a power-of-two factor.\n"
+            "Downsample + Upsample - filter and halve like Downsampling, then enlarge like Upsampling; PSNR shown on Info after Run.\n"
+            "Upsampling - enlarge the image by a power-of-two factor, no filtering.")
 
         for label in (self.downsample_label, self.upsample_label,
                       self.upsample_method_label):
@@ -267,11 +313,17 @@ class MainWindow(QMainWindow):
         self.downsample_spin.setRange(1, 16)
         self.downsample_spin.setValue(2)
         self.downsample_spin.setToolTip(
-            "Keep every n-th row and column before filtering")
+            "Linear reduction factor (power of two): 1 = unchanged, "
+            "2 = one halving (2x), 4 = two halvings (4x), 8 = three halvings "
+            "(8x), 16 = four halvings (16x). The filter is applied first, "
+            "then each halving.")
 
         self.upsample_spin.setRange(1, 8)
         self.upsample_spin.setValue(2)
-        self.upsample_spin.setToolTip("Enlarge the image n times")
+        self.upsample_spin.setToolTip(
+            "Linear enlargement factor (power of two): 1 = unchanged, "
+            "2 = one doubling (2x), 4 = two doublings (4x), 8 = three "
+            "doublings (8x).")
 
         self.upsample_method_combo.addItems(["nearest neighbours", "bilinear"])
         self.upsample_method_combo.setToolTip(
@@ -377,6 +429,7 @@ class MainWindow(QMainWindow):
 
         self.main_tabs.addTab(self.part1_page, "Part 1")
         self.main_tabs.addTab(self.part2_page, "Part 2")
+        self.main_tabs.addTab(self.part3_page, "Part 3")
         master_layout.addWidget(self.main_tabs)
 
         central = QWidget()
@@ -391,6 +444,11 @@ class MainWindow(QMainWindow):
         self.build_btn.clicked.connect(self.build_gaussian)
         self.tabs.currentChanged.connect(self.on_tab_changed)
         self.mode_combo.currentIndexChanged.connect(self.on_mode_changed)
+
+        self.result_label.setContextMenuPolicy(
+            Qt.ContextMenuPolicy.CustomContextMenu)
+        self.result_label.customContextMenuRequested.connect(
+            self.on_result_context_menu)
 
     def on_startup(self):
         self.line_edit.setText(self.image_path)
@@ -409,16 +467,19 @@ class MainWindow(QMainWindow):
         return self.mode_combo.currentText()
 
     def on_mode_changed(self, index=0):
-        """Show only the controls the selected mode actually uses."""
         mode = self.mode()
         plain = mode == "Plain filtering"
         down = mode == "Downsampling"
         up = mode == "Upsampling"
+        combined = mode == "Downsample + Upsample"
 
-        self.filter_panel.setVisible(plain or down)
-        self.downsample_row.setVisible(down)
-        self.upsample_row.setVisible(up)
-        self.upsample_method_row.setVisible(up)
+        self.filter_panel.setVisible(plain or down or combined)
+        self.downsample_row.setVisible(down or combined)
+        self.upsample_row.setVisible(up or combined)
+        self.upsample_method_row.setVisible(up or combined)
+
+        self.last_process = None
+        self._update_image_info()
 
     def run_clicked(self):
         self.update_image()
@@ -449,9 +510,6 @@ class MainWindow(QMainWindow):
 
     def boundary_mode(self):
         return self.boundary_combo.currentText()
-
-    def boundary_2_index(self):
-        boundary_mode_str = self.boundary_mode()
 
     def boundary_mode_int(self):
         ret = -1
@@ -504,7 +562,6 @@ class MainWindow(QMainWindow):
                           self.result_surface.scene().activeCamera())
 
     def link_cameras(self, first, second):
-        """Keep two Q3DCamera instances on the same view."""
         for source, target in ((first, second), (second, first)):
             source.xRotationChanged.connect(
                 lambda value, target=target: self.mirror_camera(
@@ -553,7 +610,6 @@ class MainWindow(QMainWindow):
 
     @staticmethod
     def heightmap_image(luminance):
-        """Downsample the luminance and wrap it as an owned grayscale QImage."""
         step = max(1, max(luminance.shape) // 160)
         luminance = luminance[::step, ::step]
         height, width = luminance.shape
@@ -612,6 +668,9 @@ class MainWindow(QMainWindow):
         self.source_pixmap = pixmap
         self.image_label.setPixmap(pixmap)
         self.height_result = None
+        self.result_format = None
+        self.last_process = None
+        self.last_result = None
         self.result_label.hide()
         self._fit_photo_labels()
         self._update_image_info()
@@ -621,7 +680,6 @@ class MainWindow(QMainWindow):
         return True
 
     def fit_table_height(self, rows):
-        """Size the view so all rows are visible without scrolling."""
         rows_height = sum(self.table.rowHeight(r) for r in range(rows))
         header_height = self.table.horizontalHeader().sizeHint().height()
         self.table.setFixedHeight(
@@ -651,14 +709,7 @@ class MainWindow(QMainWindow):
         return self.model._data.astype(np.float64, copy=True)
 
     def _fit_photo_labels(self):
-        """Draw both images at one common scale.
-
-        The scale is chosen from the larger image, so a 2x downsampled
-        result really appears half as wide/tall as the original, and a 2x
-        upsampled result appears twice as large. The scale is capped at
-        1.0: small images are shown at their actual pixel size instead of
-        being enlarged to fill the tab.
-        """
+        """Draw both images at a common scale capped at 1.0."""
         image_size = self.image_label.sourceSize()
         if image_size.isEmpty():
             return
@@ -682,7 +733,6 @@ class MainWindow(QMainWindow):
             self.result_label.setFixedSize(result_w, result_h)
 
     def _update_image_info(self):
-        """Refresh the Info tab with size and format details."""
         if self.source_pixmap.isNull():
             self.info_label.setText("No image loaded.")
             return
@@ -715,15 +765,53 @@ class MainWindow(QMainWindow):
                 f"<b>Format:</b> {self.result_format or 'unknown'}",
             ]
 
+        process = self.last_process
+        if process:
+            parts += [
+                "<h3>Process: Downsample + Upsample</h3>",
+                f"<b>Downsample:</b> factor {process['down_factor']}<br>",
+                f"<b>Upsample:</b> factor {process['up_factor']} ({process['method']})<br>",
+                f"<b>Result size:</b> {process['size'][0]} x {process['size'][1]} px",
+                f" (original {process['orig_size'][0]} x {process['orig_size'][1]} px)<br>",
+            ]
+            if process.get("matches"):
+                psnr = process["psnr"]
+                psnr_text = "inf" if psnr == float("inf") else f"{psnr:.2f} dB"
+                parts += [
+                    f"<b>PSNR:</b> {psnr_text}<br>",
+                    f"<b>MSE:</b> {process['mse']:.4f}",
+                ]
+            else:
+                parts += ["<b>PSNR:</b> n/a (size mismatch)"]
+
         self.info_label.setText("".join(parts))
 
     def set_photo_result(self, result):
         self.result_format = ("Grayscale8" if result.ndim == 2
                               else "RGB888")
+        self.last_result = result
         self.result_label.setPixmap(array_to_pixmap(result))
         self.result_label.show()
         self._fit_photo_labels()
         self._update_image_info()
+
+    def on_result_context_menu(self, pos):
+        if self.last_result is None:
+            return
+        menu = QtWidgets.QMenu(self)
+        save_action = menu.addAction("Save image")
+        if menu.exec(self.result_label.mapToGlobal(pos)) is save_action:
+            self.save_result_image()
+
+    def save_result_image(self):
+        if self.last_result is None:
+            return
+        path, _ = QtWidgets.QFileDialog.getSaveFileName(
+            self, "Save image", "result.png",
+            "PNG image (*.png);;JPEG image (*.jpg *.jpeg);;BMP image (*.bmp)")
+        if not path:
+            return
+        array_to_pixmap(self.last_result).save(path)
 
     def set_height_result(self, result):
         self.height_result = result
@@ -737,13 +825,6 @@ class MainWindow(QMainWindow):
         super().resizeEvent(event)
         if hasattr(self, "result_label"):
             self._fit_photo_labels()
-
-    def resize_to_fit(self):
-        self.centralWidget().layout().activate()
-        hint = self.sizeHint()
-        screen = self.screen().availableGeometry()
-        self.resize(min(hint.width(), screen.width()),
-                    min(hint.height(), screen.height()))
 
     class FilterProps:
         def __init__(self, window):
@@ -790,7 +871,7 @@ class Downsampling(Pipeline):
         return image
 
     def sample(self, image):
-        passes = self.factor
+        passes = scale_passes(self.factor)
         for pass_index in range(passes):
             try:
                 image = image_filters.downsample(image)
@@ -820,12 +901,6 @@ class PlainFiltering(Pipeline):
 
 
 class Upsampling(Pipeline):
-    """Enlarge the image by an integer factor.
-
-    `method` is the text of the interpolation combo box:
-    "nearest neighbours" or "bilinear".
-    """
-
     NEAREST = "nearest neighbours"
     BILINEAR = "bilinear"
 
@@ -847,13 +922,28 @@ class Upsampling(Pipeline):
         return self._upsample(image, image_filters.upsample2bilinear)
 
     def _upsample(self, image, routine):
-        for _ in range(self.factor - 1):
+        for _ in range(scale_passes(self.factor)):
             image = routine(image)
         return image
 
 
+class DownsampleUpsample(Pipeline):
+    def __init__(self, kernel, policy, count, down_factor, up_factor, method):
+        self.down = Downsampling(kernel, policy, count, down_factor)
+        self.up = Upsampling(up_factor, method)
+
+    def prefilter(self, image):
+        return self.down.prefilter(image)
+
+    def sample(self, image):
+        return self.up.reconstruct( self.down.sample( image ) )
+
+
 def pipeline_factory(window):
-    """Create the pipeline that matches the selected mode."""
+    for spin in (getattr(window, "downsample_spin", None),
+                 getattr(window, "upsample_spin", None)):
+        if spin is not None:
+            spin.interpretText()
     mode = window.mode()
 
     if mode == "Plain filtering":
@@ -864,11 +954,25 @@ def pipeline_factory(window):
         props = window.build_filter()
         return Downsampling(props.kernel, props.policy, props.count, window.downsample_spin.value() )
 
+    if mode == "Downsample + Upsample":
+        props = window.build_filter()
+        return DownsampleUpsample(props.kernel, props.policy, props.count,
+                                  window.downsample_spin.value(),
+                                  window.upsample_spin.value(),
+                                  window.upsample_method_combo.currentText())
+
     if mode == "Upsampling":
         return Upsampling(window.upsample_spin.value(),
                           window.upsample_method_combo.currentText())
 
     return None
+
+
+def _process_psnr(original, result):
+    diff = result.astype(np.float64) - original.astype(np.float64)
+    mse = float(np.mean(diff ** 2))
+    psnr = float(10.0 * np.log10(255.0 ** 2 / mse)) if mse > 0 else float("inf")
+    return psnr, mse
 
 
 def on_run(window):
@@ -881,22 +985,39 @@ def on_run(window):
     if pipeline is None:
         return
 
-    window.set_photo_result(pipeline.run(image))
+    result = pipeline.run(image)
+
+    if window.mode() == "Downsample + Upsample":
+        window.last_process = {
+            "matches": result.shape == image.shape,
+            "size": (result.shape[1], result.shape[0]),
+            "orig_size": (image.shape[1], image.shape[0]),
+            "down_factor": window.downsample_spin.value(),
+            "up_factor": window.upsample_spin.value(),
+            "method": window.upsample_method_combo.currentText(),
+        }
+        if window.last_process["matches"]:
+            psnr, mse = _process_psnr(image, result)
+            window.last_process["psnr"] = psnr
+            window.last_process["mse"] = mse
+    else:
+        window.last_process = None
+
+    window.set_photo_result(result)
     window.set_height_result(pipeline.run(height))
 
 
+if __name__ == "__main__":
+    surface_format = QSurfaceFormat()
+    surface_format.setDepthBufferSize(24)
+    surface_format.setStencilBufferSize(8)
+    surface_format.setVersion(3, 3)
+    surface_format.setProfile(QSurfaceFormat.OpenGLContextProfile.CoreProfile)
+    QSurfaceFormat.setDefaultFormat(surface_format)
 
+    app = QApplication(sys.argv)
 
-surface_format = QSurfaceFormat()
-surface_format.setDepthBufferSize(24)
-surface_format.setStencilBufferSize(8)
-surface_format.setVersion(3, 3)
-surface_format.setProfile(QSurfaceFormat.OpenGLContextProfile.CoreProfile)
-QSurfaceFormat.setDefaultFormat(surface_format)
+    window = MainWindow(on_click_run=lambda: on_run( window ) )
+    window.show()
 
-app = QApplication(sys.argv)
-
-window = MainWindow(on_click_run=lambda: on_run( window ) )
-window.show()
-
-app.exec()
+    app.exec()

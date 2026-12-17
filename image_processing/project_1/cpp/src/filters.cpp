@@ -82,7 +82,6 @@ int reflectIndex( int i, int n )
 	return i < n ? i : period - i;
 }
 
-// Source pixel for (i, j), applying the boundary policy when it falls outside.
 double getPixel( std::uint8_t const *ptr, int i, int j, int channel, int h, int w,
                  std::array< int, 3 > const &strides, BoundaryPolicy policy )
 {
@@ -134,7 +133,6 @@ std::uint8_t convolveOnPixel( int i, int j, int channel, int h, int w,
 	return static_cast< std::uint8_t >( std::clamp( std::lround( acc ), 0L, 255L ) );
 }
 
-// Do convolution without im2col.
 py::array_t< std::uint8_t > convolve_with_filter(
     py::array_t< std::uint8_t, py::array::c_style | py::array::forcecast > image,
     Eigen::MatrixXd const &filter, int boundary )
@@ -278,7 +276,6 @@ void completeWithNN( std::uint8_t *dst, std::uint8_t const *src,
 	}
 }
 
-// Upsamples by 2 in each direction with nearest-neighbour replication.
 py::array_t< std::uint8_t > upsample2nn(
     py::array_t< std::uint8_t, py::array::c_style | py::array::forcecast > image )
 {
@@ -358,7 +355,6 @@ void completeWithBilinear( std::uint8_t *dst, std::uint8_t const *src,
 }
 
 
-// Upsamples by 2 in each direction with nearest-neighbour replication.
 py::array_t< std::uint8_t > upsample2bilinear(
     py::array_t< std::uint8_t, py::array::c_style | py::array::forcecast > image )
 {

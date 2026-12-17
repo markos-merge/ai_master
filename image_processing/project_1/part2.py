@@ -1,23 +1,4 @@
-"""Part 2: ORB basics from the OpenCV tutorial, plus a feature-matching demo.
-
-The detector side stays deliberately close to
-https://docs.opencv.org/4.13.0/d1/d89/tutorial_py_orb.html:
-
-    orb = cv2.ORB_create(nfeatures=500, scaleFactor=1.2, nlevels=8)
-    kp = orb.detect(gray, None)
-    kp, des = orb.compute(gray, kp)
-
-The page then needs a second image, which comes from one of two sources:
-
-    Same   a transformed copy of the first image (scale, rotation, brightness)
-    Other  a second image file, chosen with its own path field and browse
-           button exactly like the first one, and used as it is
-
-The same ORB pipeline runs on both images and the descriptors are matched.  The
-single "Matches" view uses cv2.drawMatches, so the result is one image: the two
-images side by side, with a line for every kept correspondence — the
-notebook-style plot.
-"""
+"""Part 2 GUI: ORB detection/description, manual matching and folder retrieval."""
 
 from __future__ import annotations
 
@@ -46,7 +27,6 @@ from ui_common import (
     IMAGE_EXTENSIONS, IMAGE_FILTER, ScaledPixmapLabel, array_to_pixmap,
 )
 
-# Display names for the matcher keys in MATCHERS.
 MATCHER_LABELS = {"manual": "Manual brute force"}
 
 
@@ -56,9 +36,7 @@ def matcher_label(key):
 
 @dataclass
 class OrbResult:
-    """Everything one ORB run produces."""
-
-    original: np.ndarray          # grayscale image passed to ORB
+    original: np.ndarray
     keypoints: list
     descriptors: np.ndarray | None
     params: dict
@@ -66,18 +44,14 @@ class OrbResult:
 
 @dataclass
 class MatchResult:
-    """The two ORB runs plus the matches between them."""
-
     first: OrbResult
     second: OrbResult
     matches: list
-    match_image: np.ndarray       # RGB cv2.drawMatches output
+    match_image: np.ndarray
     params: dict
 
 
 class OrbPipeline:
-    """ORB detection + description with the tutorial's basic settings."""
-
     def __init__(self, nfeatures=500, scale_factor=1.2, nlevels=8):
         self.nfeatures = nfeatures
         self.scale_factor = scale_factor
@@ -112,14 +86,7 @@ class OrbPipeline:
 
 
 def transform_image(gray, scale=1.0, angle=0.0, brightness=0):
-    """Return a scaled, rotated and brightened copy of a grayscale image.
-
-    Rotation and scale are applied around the image centre.  The output canvas
-    grows (or shrinks) to fit the transformed rectangle, so rotating or
-    enlarging the image does not crop its corners.  Brightness is an additive
-    offset in gray levels applied before the warp, which keeps the constant
-    border black.
-    """
+    """Return a scaled, rotated and brightened grayscale copy without cropping."""
     if scale == 1.0 and angle == 0.0 and brightness == 0:
         return gray.copy()
 
@@ -151,13 +118,12 @@ def transform_image(gray, scale=1.0, angle=0.0, brightness=0):
 
 def build_match_canvas(first_gray, first_keypoints, second_gray,
                        second_keypoints, matches, second_label):
-    """Side-by-side drawMatches canvas, labelled on both halves."""
     canvas = cv2.drawMatches(
         first_gray, first_keypoints,
         second_gray, second_keypoints,
         matches, None,
-        matchColor=(0, 255, 0),        # BGR green: kept matches
-        singlePointColor=(0, 0, 255),  # BGR red: unmatched keypoints
+        matchColor=(0, 255, 0),
+        singlePointColor=(0, 0, 255),
         flags=0,
     )
     canvas = cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB)
@@ -173,16 +139,11 @@ def build_match_canvas(first_gray, first_keypoints, second_gray,
 
 
 def read_gray(path):
-    """Read an image as 8-bit grayscale; safe off the GUI thread."""
     return cv2.imread(path, cv2.IMREAD_GRAYSCALE)
 
 
 def list_image_files(folder, recursive=True):
-    """Image files under folder, sorted by path relative to it.
-
-    With recursive=False only the files directly inside folder are listed.
-    Hidden directories are skipped in both modes.
-    """
+    """List image files under folder, sorted by relative path."""
     if not os.path.isdir(folder):
         return []
 
@@ -203,7 +164,6 @@ def list_image_files(folder, recursive=True):
 
 
 def display_name(path, root):
-    """Path relative to the chosen folder, for labels and the CSV."""
     if not root:
         return os.path.basename(path)
     try:
@@ -214,8 +174,6 @@ def display_name(path, root):
 
 
 class FolderCompareWorker(QtCore.QThread):
-    """Detect, describe and match every pair of images in one folder."""
-
     progress = QtCore.pyqtSignal(int, int, str)
     done = QtCore.pyqtSignal(object)
     failed = QtCore.pyqtSignal(str)
@@ -303,7 +261,6 @@ class FolderCompareWorker(QtCore.QThread):
             self.failed.emit(str(exc))
 
     def _count_pair(self, des1, des2):
-        """One matcher call; used as a task when running in parallel."""
         return self._count_matches(des1, des2)
 
     def _count_matches(self, des1, des2):
@@ -313,8 +270,6 @@ class FolderCompareWorker(QtCore.QThread):
 
 
 class Part2Page(QWidget):
-    """The ORB + matching workspace shown in the Part 2 tab."""
-
     def __init__(self, image_path="lenna.bmp", parent=None):
         super().__init__(parent)
 
@@ -323,18 +278,15 @@ class Part2Page(QWidget):
         self.source_pixmap = QPixmap()
         self.gray_image = None
 
-        # Second image: either derived from the first one or loaded from a
-        # file of its own.
         self.second_image_path = None
         self.second_gray_image = None
 
-        # Folder comparison state.
         self.folder_worker = None
         self.folder_result = None
-        self.folder_match = None          # (matcher, ratio) of the last run
-        self.folder_root = None           # folder labels are relative to it
-        self.thumbs = {}                  # path -> QPixmap
-        self.pair_counts = {}             # (i, j) -> kept matches
+        self.folder_match = None
+        self.folder_root = None
+        self.thumbs = {}
+        self.pair_counts = {}
         self.query_index = None
 
         # The match canvas contains both copies side by side; without a
@@ -342,7 +294,6 @@ class Part2Page(QWidget):
         # it is first opened.
         self.setMinimumWidth(1000)
 
-        # Coalesce quick successive control changes into one ORB run.
         self._run_timer = QtCore.QTimer(self)
         self._run_timer.setSingleShot(True)
         self._run_timer.setInterval(150)
@@ -359,12 +310,7 @@ class Part2Page(QWidget):
         if app is not None:
             app.aboutToQuit.connect(self._stop_folder_worker)
 
-    # ------------------------------------------------------------------
-    # Widget construction
-    # ------------------------------------------------------------------
     def create_widgets(self):
-        # One canvas: original and transformed images side by side, with a
-        # line for every matched pair (the notebook-style drawMatches view).
         self.matches_page = QWidget(self)
         self.matches_layout = QVBoxLayout(self.matches_page)
         self.matches_layout.setContentsMargins(0, 0, 0, 0)
@@ -384,7 +330,6 @@ class Part2Page(QWidget):
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
         self.matches_layout.addStretch(1)
 
-        # Info tab.
         self.info_page = QWidget(self)
         self.info_layout = QVBoxLayout(self.info_page)
         self.info_layout.setContentsMargins(12, 12, 12, 12)
@@ -402,13 +347,10 @@ class Part2Page(QWidget):
         self.tabs.addTab(self.matches_page, "Matches")
         self.tabs.addTab(self.info_page, "Info")
 
-        # File path.
         self.path_label = QLabel("File path", self)
         self.line_edit = QLineEdit(self)
         self.browse_btn = QtWidgets.QToolButton(self)
 
-        # Second image source: "Same" derives it from the first image,
-        # "Other" reveals the path row for a file of its own.
         self.second_group = QGroupBox("Second image", self)
         self.second_source_label = QLabel("Source", self)
         self.second_source_combo = QComboBox(self)
@@ -418,7 +360,6 @@ class Part2Page(QWidget):
         self.second_line_edit = QLineEdit(self)
         self.second_browse_btn = QtWidgets.QToolButton(self)
 
-        # ORB basics only.
         self.orb_group = QGroupBox("ORB detector", self)
         self.nfeatures_label = QLabel("Max features", self)
         self.nfeatures_spin = QSpinBox(self)
@@ -427,7 +368,6 @@ class Part2Page(QWidget):
         self.levels_label = QLabel("Pyramid levels", self)
         self.levels_spin = QSpinBox(self)
 
-        # The second image is a transformed copy of the first one.
         self.transform_group = QGroupBox("Image transform", self)
         self.image_scale_label = QLabel("Image scale", self)
         self.image_scale_spin = QDoubleSpinBox(self)
@@ -437,25 +377,16 @@ class Part2Page(QWidget):
         self.brightness_spin = QSpinBox(self)
         self.reset_btn = QPushButton("Reset transform", self)
 
-        # One matcher entry: the manual brute-force matcher.
         self.matcher_group = QGroupBox("Matching", self)
         self.matcher_label = QLabel("Matcher", self)
         self.matcher_combo = QComboBox(self)
         self.ratio_label = QLabel("Ratio", self)
         self.ratio_spin = QDoubleSpinBox(self)
-        self.matcher_hint = QLabel(
-            "Implement match_manual() in matchers.py to enable matching.",
-            self)
 
         self.run_btn = QPushButton("Run", self)
 
-        # The path field and every control below it live on the
-        # "Single Comparison" page; the folder workflow gets its own page.
         self.single_page = QWidget(self)
 
-        # --------------------------------------------------------------
-        # Folder comparison page
-        # --------------------------------------------------------------
         self.folder_page = QWidget(self)
 
         self.folder_label = QLabel("Folder", self.folder_page)
@@ -485,8 +416,6 @@ class Part2Page(QWidget):
         self.folder_progress = QtWidgets.QProgressBar(self.folder_page)
         self.folder_summary = QLabel("", self.folder_page)
 
-        # Drill-down: folder images -> one image against every other -> the
-        # match canvas of the chosen pair.
         self.back_btn = QPushButton("Back", self.folder_page)
         self.breadcrumb = QLabel("", self.folder_page)
         self.browser_stack = QtWidgets.QStackedWidget(self.folder_page)
@@ -521,7 +450,6 @@ class Part2Page(QWidget):
         self.second_browse_btn.setIcon(self.style().standardIcon(
             QtWidgets.QStyle.StandardPixmap.SP_DirOpenIcon))
         self.second_browse_btn.setToolTip("Browse for the second image")
-        # Hidden until the source is switched to Other.
         self.second_path_row.setVisible(False)
 
         self.nfeatures_spin.setRange(1, 20000)
@@ -580,13 +508,6 @@ class Part2Page(QWidget):
             "Lowe's ratio test: keep a match only when its distance is below "
             "this fraction of the second-best distance. Lower is stricter.")
 
-        self.matcher_hint.setWordWrap(True)
-        self.matcher_hint.setStyleSheet("color: gray;")
-        self.matcher_hint.setToolTip(
-            "match_manual(des1, des2, ratio) must return a list of "
-            "cv2.DMatch objects.")
-
-        # Folder comparison page.
         self.folder_label.setMinimumWidth(self.label_width)
         self.folder_label.setAlignment(
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
@@ -687,8 +608,6 @@ class Part2Page(QWidget):
         outer_layout = QVBoxLayout(self)
         outer_layout.setContentsMargins(12, 12, 12, 12)
 
-        # The path field and every control below it are the Single
-        # Comparison page; the folder workflow is its own page.
         single_layout = QVBoxLayout(self.single_page)
         single_layout.setContentsMargins(0, 0, 0, 0)
 
@@ -746,7 +665,6 @@ class Part2Page(QWidget):
             self._row(self.matcher_label, self.matcher_combo))
         matcher_layout.addLayout(
             self._row(self.ratio_label, self.ratio_spin))
-        matcher_layout.addWidget(self.matcher_hint)
         self.matcher_group.setLayout(matcher_layout)
         ver_layout.addWidget(self.matcher_group)
 
@@ -756,7 +674,6 @@ class Part2Page(QWidget):
         single_layout.addLayout(grid_layout)
         single_layout.addStretch(1)
 
-        # Folder comparison page.
         folder_layout = QVBoxLayout(self.folder_page)
         folder_layout.setContentsMargins(12, 12, 12, 12)
 
@@ -856,18 +773,13 @@ class Part2Page(QWidget):
         self.matcher_combo.currentIndexChanged.connect(self.schedule_run)
 
     def on_tab_changed(self, index):
-        """Refit the match canvas after its tab becomes visible."""
         if self.tabs.widget(index) is self.matches_page:
             QtCore.QTimer.singleShot(0, self._fit_matches_label)
 
     def on_compare_tab_changed(self, index):
-        """Refit the match canvas when the single comparison page returns."""
         if self.compare_tabs.widget(index) is self.single_page:
             QtCore.QTimer.singleShot(0, self._fit_matches_label)
 
-    # ------------------------------------------------------------------
-    # Image loading and page state
-    # ------------------------------------------------------------------
     def on_startup(self):
         self.line_edit.setText(self.image_path)
         self.on_second_source_changed()
@@ -896,23 +808,15 @@ class Part2Page(QWidget):
         self.brightness_spin.setValue(0)
         self.run()
 
-    # ------------------------------------------------------------------
-    # Second image
-    # ------------------------------------------------------------------
     def second_source(self):
         return self.second_source_combo.currentData()
 
     def on_second_source_changed(self, *_):
-        """Show the second path row only when the source is another file."""
         is_other = self.second_source() == "other"
         self.second_path_row.setVisible(is_other)
-        # The transform block only generates the second image from the first
-        # one, so it does not apply to a file that is loaded as it is.
         self.transform_group.setEnabled(not is_other)
         if is_other:
             self.second_line_edit.setFocus()
-        # Run at once: the canvas must not keep showing the old second image
-        # under a changed source.
         if self.gray_image is not None:
             self.run()
 
@@ -929,13 +833,10 @@ class Part2Page(QWidget):
             self.run()
 
     def on_second_path_edited(self):
-        # An invalid or empty path still re-runs, so the canvas explains why
-        # there is nothing to match instead of keeping the previous result.
         self.update_second_image()
         self.run()
 
     def update_second_image(self):
-        """Load the chosen second file; False when it is missing or invalid."""
         path = self.second_line_edit.text().strip()
         if not path:
             self.second_image_path = None
@@ -958,9 +859,6 @@ class Part2Page(QWidget):
             return None
         return self.second_gray_image.copy()
 
-    # ------------------------------------------------------------------
-    # Folder comparison
-    # ------------------------------------------------------------------
     def _stop_folder_worker(self):
         worker = self.folder_worker
         if worker is not None and worker.isRunning():
@@ -969,7 +867,6 @@ class Part2Page(QWidget):
 
     @staticmethod
     def matcher_ready(matcher, ratio):
-        """False when the matcher is still a NotImplementedError stub."""
         probe = np.zeros((2, 32), dtype=np.uint8)
         try:
             matcher(probe, probe, ratio)
@@ -988,7 +885,6 @@ class Part2Page(QWidget):
             self.folder_edit.text().strip() or os.getcwd(),
         )
         if folder:
-            # Results belong to the old folder; drop them.
             self.folder_edit.setText(folder)
             self.folder_result = None
             self.folder_match = None
@@ -1024,7 +920,6 @@ class Part2Page(QWidget):
             "nlevels": self.folder_levels_spin.value(),
         }
 
-        # Fail before detecting every image if the matcher is still a stub.
         if not self.matcher_ready(matcher, ratio):
             self.folder_summary.setText(
                 "Matching is not implemented yet — write match_manual() in "
@@ -1126,7 +1021,6 @@ class Part2Page(QWidget):
         self.folder_summary.setText(f"Wrote {len(pairs)} pairs to {path}.")
 
     def group_key(self, path):
-        """The folder whose pictures count as the same scene."""
         root = self.folder_root
         if not root:
             return ""
@@ -1141,7 +1035,6 @@ class Part2Page(QWidget):
         return sum(1 for path in paths if self.group_key(path) == group)
 
     def ranked_others(self, index):
-        """Every other image, best match first, ties broken by name."""
         result = self.folder_result
         paths = result["paths"]
         rows = []
@@ -1156,7 +1049,6 @@ class Part2Page(QWidget):
         return rows
 
     def retrieval_summary(self, index):
-        """(passed, found, needed): all same-folder images ranked first?"""
         needed = self.group_size(index) - 1
         if needed <= 0:
             return True, 0, 0
@@ -1169,7 +1061,6 @@ class Part2Page(QWidget):
         return found == needed, found, needed
 
     def reset_browser(self, message=None):
-        """Drop the drill-down back to its empty page."""
         self.images_list.clear()
         self.pairs_list.clear()
         self.canvas_label.clear()
@@ -1191,7 +1082,6 @@ class Part2Page(QWidget):
             "matched keypoints."))
 
     def populate_browser(self, result):
-        """Fill the image grid and the pair counts for the drill-down."""
         paths = result["paths"]
         pairs = result["pairs"]
         folder = self.folder_edit.text().strip()
@@ -1241,7 +1131,6 @@ class Part2Page(QWidget):
         self.export_btn.setEnabled(bool(pairs))
 
     def thumbnail(self, path):
-        """Small preview, decoded at the target size."""
         reader = QImageReader(path)
         reader.setAutoTransform(True)
         size = reader.size()
@@ -1261,7 +1150,6 @@ class Part2Page(QWidget):
         self.show_comparisons(item.data(Qt.ItemDataRole.UserRole))
 
     def show_comparisons(self, index):
-        """One image against every other image in the folder."""
         result = self.folder_result
         if not result:
             return
@@ -1314,7 +1202,6 @@ class Part2Page(QWidget):
             f"color: {colour}; font-weight: bold;")
 
         self.browser_stack.setCurrentIndex(2)
-        # The settings stay out of the way while browsing results.
         self.folder_orb_group.setVisible(False)
         self.breadcrumb.setText(
             f"{display_name(paths[index], self.folder_root)} compared with "
@@ -1326,7 +1213,6 @@ class Part2Page(QWidget):
         self.show_pair_canvas(i, j)
 
     def show_pair_canvas(self, i, j):
-        """The matched keypoints of one pair, shown inside the tab."""
         result = self.folder_result
         if not result:
             return
@@ -1364,7 +1250,6 @@ class Part2Page(QWidget):
         self.back_btn.setVisible(True)
 
     def browser_back(self):
-        """Canvas -> comparisons -> image grid."""
         current = self.browser_stack.currentIndex()
         if current == 3:
             self.browser_stack.setCurrentIndex(2)
@@ -1400,9 +1285,6 @@ class Part2Page(QWidget):
             "second_path": self.second_image_path,
         }
 
-    # ------------------------------------------------------------------
-    # Running ORB + matching
-    # ------------------------------------------------------------------
     def run(self):
         self._run_timer.stop()
         image = self.get_image()
@@ -1458,8 +1340,6 @@ class Part2Page(QWidget):
                 transformed.original, transformed.keypoints,
                 matches, second_label)
         except NotImplementedError as exc:
-            # The matcher is the student's exercise; say so instead of
-            # showing a stack trace.
             self.matches_label.clear()
             self.matches_label.setText("Matching not implemented yet")
             self.matches_caption.setText(
@@ -1473,8 +1353,6 @@ class Part2Page(QWidget):
                 "objects. Detection runs first, so ORB itself is fine.</p>")
             return
         except Exception as exc:
-            # Keep the window alive while the student matcher is being written;
-            # the Info tab shows the actual exception text.
             print(f"ORB/matching failed: {exc}")
             self.matches_label.clear()
             self.matches_label.setText("Matching failed — see Info")
@@ -1509,11 +1387,7 @@ class Part2Page(QWidget):
         self._fit_matches_label()
         self._update_info(result)
 
-    # ------------------------------------------------------------------
-    # Layout fitting
-    # ------------------------------------------------------------------
     def _fit_matches_label(self):
-        """Scale the wide drawMatches canvas down to the tab size."""
         size = self.matches_label.sourceSize()
         if size.isEmpty():
             return
@@ -1542,9 +1416,6 @@ class Part2Page(QWidget):
             max(1, round(size.width() * scale)),
             max(1, round(size.height() * scale)))
 
-    # ------------------------------------------------------------------
-    # Info tab
-    # ------------------------------------------------------------------
     @staticmethod
     def _descriptor_text(descriptors):
         if descriptors is None:
@@ -1628,9 +1499,6 @@ class Part2Page(QWidget):
 
         self.info_label.setText("".join(parts))
 
-    # ------------------------------------------------------------------
-    # Image loading helpers
-    # ------------------------------------------------------------------
     def update_image(self):
         path = self.line_edit.text().strip()
         if not path:
@@ -1675,9 +1543,6 @@ class Part2Page(QWidget):
             return None
         return cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
 
-    # ------------------------------------------------------------------
-    # Qt events
-    # ------------------------------------------------------------------
     def showEvent(self, event):
         super().showEvent(event)
         QtCore.QTimer.singleShot(0, self._fit_matches_label)

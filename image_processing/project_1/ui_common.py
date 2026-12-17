@@ -1,4 +1,4 @@
-"""Widgets shared by the Part 1 and Part 2 pages."""
+"""Shared Qt widgets and image helpers."""
 
 import numpy as np
 from PyQt6 import QtCore, QtWidgets
@@ -20,8 +20,6 @@ IMAGE_FILTER = (
 
 
 class CollapsiblePanel(QtWidgets.QWidget):
-    """A bold title button that shows or hides its body."""
-
     def __init__(self, title, parent=None):
         super().__init__(parent)
         self.toggle = QtWidgets.QToolButton(self)
@@ -56,11 +54,7 @@ class CollapsiblePanel(QtWidgets.QWidget):
 
 
 class ScaledPixmapLabel(QLabel):
-    """QLabel that draws its pixmap scaled to fit, keeping the aspect ratio.
-
-    The pixmap is never modified, so a label squeezed by the layout still
-    holds the full-resolution image.
-    """
+    """QLabel that scales its pixmap to fit without modifying the original."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -75,7 +69,6 @@ class ScaledPixmapLabel(QLabel):
         self.update()
 
     def clear(self):
-        """Remove the pixmap and fall back to the label text."""
         self._source = None
         self.setText("")
         self.updateGeometry()
@@ -108,7 +101,6 @@ class ScaledPixmapLabel(QLabel):
 
 
 def array_to_pixmap(array):
-    """Wrap a uint8 (H, W) or (H, W, 3) numpy array in a QPixmap."""
     array = np.ascontiguousarray(array)
     if array.ndim == 2:
         height, width = array.shape
