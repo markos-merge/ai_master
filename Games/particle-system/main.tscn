@@ -3,6 +3,9 @@
 [ext_resource type="Script" uid="uid://wgudah2iy5ps" path="res://main.gd" id="1_0xm2m"]
 [ext_resource type="Script" uid="uid://cca3g58w4oj5m" path="res://collision_button.gd" id="2_0xm2m"]
 [ext_resource type="Script" uid="uid://dtgqqt01i5o6s" path="res://collision_world_3d_button.gd" id="3_0xm2m"]
+[ext_resource type="Script" uid="uid://1ph3q6tnsy1o" path="res://behaviour_button.gd" id="4_1bvp3"]
+[ext_resource type="Script" uid="uid://cum6gf5ipc4yx" path="res://wonder_steering_button.gd" id="5_wsbtn"]
+[ext_resource type="Script" uid="uid://bfurkofe0kbtk" path="res://arrive_button.gd" id="6_arrbtn"]
 
 [node name="Main" type="Node2D" unique_id=1291768133]
 script = ExtResource("1_0xm2m")
@@ -16,12 +19,6 @@ offset_left = 91.0
 offset_top = 176.0
 offset_right = 360.0
 offset_bottom = 468.0
-
-[node name="GridContainer2" type="GridContainer" parent="MasterGui" unique_id=1623411102]
-offset_left = 2.0
-offset_top = 98.0
-offset_right = 42.0
-offset_bottom = 138.0
 
 [node name="GridContainer" type="GridContainer" parent="MasterGui" unique_id=295927997]
 offset_left = 101.0
@@ -63,6 +60,32 @@ vertical_alignment = 1
 [node name="BehaviourButton" type="Button" parent="MasterGui/GridContainer" unique_id=1008037238]
 custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
+script = ExtResource("4_1bvp3")
+
+[node name="WonderSteeringLabel" type="Label" parent="MasterGui/GridContainer" unique_id=397140585]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "WonderSteering"
+vertical_alignment = 1
+
+[node name="WonderSteeringButton" type="Button" parent="MasterGui/GridContainer" unique_id=132994517]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+script = ExtResource("5_wsbtn")
+
+[node name="ArriveLabel" type="Label" parent="MasterGui/GridContainer" unique_id=465707675]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Arrive"
+vertical_alignment = 1
+
+[node name="ArriveButton" type="Button" parent="MasterGui/GridContainer" unique_id=2095687044]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+script = ExtResource("6_arrbtn")
 
 [connection signal="pressed" from="MasterGui/GridContainer/CollisionButton" to="MasterGui/GridContainer/CollisionButton" method="_on_pressed"]
 [connection signal="pressed" from="MasterGui/GridContainer/CollisionWorld3DButton" to="MasterGui/GridContainer/CollisionWorld3DButton" method="_on_pressed"]
+[connection signal="pressed" from="MasterGui/GridContainer/BehaviourButton" to="MasterGui/GridContainer/BehaviourButton" method="_on_pressed"]
+[connection signal="pressed" from="MasterGui/GridContainer/WonderSteeringButton" to="MasterGui/GridContainer/WonderSteeringButton" method="_on_pressed"]
+[connection signal="pressed" from="MasterGui/GridContainer/ArriveButton" to="MasterGui/GridContainer/ArriveButton" method="_on_pressed"]

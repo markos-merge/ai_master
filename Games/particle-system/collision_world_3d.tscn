@@ -42,6 +42,3 @@ surface_material_override/0 = SubResource("StandardMaterial3D_bounds")
 
 [node name="force_emitter" parent="." unique_id=1092436744 instance=ExtResource("3_fe3d")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 220, 0, 0)
-
-[node name="AreaLight3D" type="AreaLight3D" parent="." unique_id=2028632703]
-transform = Transform3D(92.90606, 34.619656, -13.036235, -31.526264, 92.53442, 21.058893, 19.35352, -15.455151, 96.88436, 0, 0, 0)
