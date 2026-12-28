@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://buwijf2pjsrl4" path="res://collision_world_3d.gd" id="1_cw3d"]
 [ext_resource type="PackedScene" uid="uid://c8m4pn2xq7v1k" path="res://force_emitting_particle_3d.tscn" id="3_fe3d"]
+[ext_resource type="Script" uid="uid://bk6eqql14vyfc" path="res://random_direction_spawner.gd" id="3_lq8if"]
+[ext_resource type="PackedScene" uid="uid://dl6x4yciokn7s" path="res://particle_3d.tscn" id="4_p3d"]
 
 [sub_resource type="Environment" id="Environment_3d"]
 background_mode = 1
@@ -42,3 +44,7 @@ surface_material_override/0 = SubResource("StandardMaterial3D_bounds")
 
 [node name="force_emitter" parent="." unique_id=1092436744 instance=ExtResource("3_fe3d")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 220, 0, 0)
+
+[node name="RandomDirectionSpawner" type="Node3D" parent="." unique_id=387557940]
+script = ExtResource("3_lq8if")
+object_scene = ExtResource("4_p3d")

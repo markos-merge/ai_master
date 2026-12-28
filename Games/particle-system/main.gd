@@ -1,5 +1,7 @@
 extends Node2D
 
+@export var env_collision_resolver: EnvCollisionResolver = RectangleEnvCollisionResolver.new()
+
 var _cur_world: Node = null
 
 var cur_world: Node:
@@ -12,3 +14,5 @@ var cur_world: Node:
 		_cur_world = value
 		if is_instance_valid( value ):
 			add_child( value )
+			if "env_collision_resolver" in value:
+				value.set( "env_collision_resolver", env_collision_resolver )

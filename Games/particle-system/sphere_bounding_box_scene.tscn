@@ -1,0 +1,101 @@
+[gd_scene format=3 uid="uid://bh56co4ulcsdr"]
+
+[ext_resource type="Script" uid="uid://scv3ntuuirq1" path="res://sphere_bounding_box_scene.gd" id="1_ball"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_x0n4y"]
+radius = 7.0
+height = 14.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_bounds"]
+size = Vector3(14, 14, 14)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bounds"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.25, 0.5, 1, 0.25)
+
+[node name="SphereBoundingBoxScene" type="Node3D" unique_id=243912597]
+script = ExtResource("1_ball")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=812014667]
+
+[node name="Panel" type="Panel" parent="CanvasLayer" unique_id=172646453]
+offset_left = 32.0
+offset_top = 723.0
+offset_right = 452.0
+offset_bottom = 880.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/Panel" unique_id=867777666]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 16.0
+offset_right = -14.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Header" type="HBoxContainer" parent="CanvasLayer/Panel/VBoxContainer" unique_id=406427659]
+layout_mode = 2
+
+[node name="BallSizeLabel" type="Label" parent="CanvasLayer/Panel/VBoxContainer/Header" unique_id=406427660]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Ball Size"
+
+[node name="BallSizeValue" type="Label" parent="CanvasLayer/Panel/VBoxContainer/Header" unique_id=406427661]
+layout_mode = 2
+text = "7.0"
+horizontal_alignment = 2
+
+[node name="BallSizeSlider" type="HSlider" parent="CanvasLayer/Panel/VBoxContainer" unique_id=1286147869]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 1.0
+max_value = 12.0
+step = 0.1
+value = 7.0
+scrollable = false
+
+[node name="ResolutionHeader" type="HBoxContainer" parent="CanvasLayer/Panel/VBoxContainer" unique_id=406427662]
+layout_mode = 2
+
+[node name="ResolutionLabel" type="Label" parent="CanvasLayer/Panel/VBoxContainer/ResolutionHeader" unique_id=406427663]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Resolution"
+
+[node name="ResolutionValue" type="Label" parent="CanvasLayer/Panel/VBoxContainer/ResolutionHeader" unique_id=406427664]
+layout_mode = 2
+text = "10"
+horizontal_alignment = 2
+
+[node name="ResolutionSlider" type="HSlider" parent="CanvasLayer/Panel/VBoxContainer" unique_id=1286147870]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 1.0
+max_value = 50.0
+step = 1.0
+value = 10.0
+scrollable = false
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=2042566390]
+transform = Transform3D(0.9758644, 0, -0.21837737, 0.057869744, 0.9642487, 0.25860292, 0.2105701, -0.26499882, 0.940976, -2.8423676, 3.0650682, 11.924199)
+current = true
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=967771788]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.44691, 8.52697, -7.737467)
+
+[node name="SphereMesh" type="MeshInstance3D" parent="." unique_id=1956459793]
+transparency = 0.8
+mesh = SubResource("SphereMesh_x0n4y")
+
+[node name="BoundingBox" type="MeshInstance3D" parent="." unique_id=1956459794]
+mesh = SubResource("BoxMesh_bounds")
+surface_material_override/0 = SubResource("StandardMaterial3D_bounds")
+
+[connection signal="value_changed" from="CanvasLayer/Panel/VBoxContainer/BallSizeSlider" to="." method="_on_ball_size_changed"]
+[connection signal="value_changed" from="CanvasLayer/Panel/VBoxContainer/ResolutionSlider" to="." method="_on_resolution_changed"]

@@ -2,24 +2,21 @@ extends Node3D
 
 const PARTICLE = preload( "res://particle_3d.tscn" )
 
-@export var spawn_pos := Vector3( -150, 200, 0 )
+@export var random_direction_spawner: Node3D
 
-@onready var spawn_timer: Timer = $SpawnTimer
+var env_collision_resolver: EnvCollisionResolver:
+	set( value ):
+		env_collision_resolver = value
+		for child in get_children():
+			if child is Particle3D:
+				child.env_collision_resolver = value
 
 func _ready() -> void:
-	spawn_timer.timeout.connect( spawn_particle )
-	spawn_timer.start()
+	child_entered_tree.connect( _on_child_entered_tree )
 
-func spawn_particle() -> void:
-	var new_particle: Particle3D = PARTICLE.instantiate()
-	add_child( new_particle )
-	# Node3D.global_position needs the node to be inside the tree, unlike Node2D.
-	new_particle.global_position = spawn_pos
-	new_particle.velocity = Vector3(
-		randf_range( -1, 1 ),
-		randf_range( -1, 1 ),
-		randf_range( -1, 1 )
-	).normalized() * 800
+func _on_child_entered_tree( node: Node ) -> void:
+	if node is Particle3D and env_collision_resolver != null:
+		node.env_collision_resolver = env_collision_resolver
 
 func _physics_process( _delta: float ) -> void:
 	for object in get_children():
