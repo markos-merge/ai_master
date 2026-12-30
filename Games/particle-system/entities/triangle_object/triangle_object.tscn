@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://betd6ugl1k17b"]
+
+[ext_resource type="Script" uid="uid://cj0gx1l3i5f81" path="res://entities/triangle_object/triangle_object.gd" id="1_3v1b6"]
+[ext_resource type="Script" uid="uid://cqvsm75uymh8r" path="res://entities/triangle_object/triangle_mesh_instance.gd" id="2_cx6he"]
+[ext_resource type="Script" uid="uid://ch0ones0bsmw5" path="res://entities/triangle_object/axes_2d.gd" id="3_axes"]
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_onl0v"]
+
+[node name="triangle_object" type="CharacterBody2D" unique_id=1391604594]
+script = ExtResource("1_3v1b6")
+
+[node name="Mesh" type="Node2D" parent="." unique_id=1940253977]
+
+[node name="TriangleColorizer" type="Node2D" parent="Mesh" unique_id=1926815733]
+
+[node name="Axes2D" type="Node2D" parent="Mesh/TriangleColorizer" unique_id=356505318]
+z_index = 1
+script = ExtResource("3_axes")
+width = 1.0
+
+[node name="TriangleMeshInstance" type="MeshInstance2D" parent="Mesh/TriangleColorizer" unique_id=1638079303]
+mesh = SubResource("ArrayMesh_onl0v")
+script = ExtResource("2_cx6he")

@@ -1,0 +1,125 @@
+[gd_scene format=3 uid="uid://bghcexyt6h7xu"]
+
+[ext_resource type="PackedScene" uid="uid://betd6ugl1k17b" path="res://entities/triangle_object/triangle_object.tscn" id="1_ie702"]
+[ext_resource type="Script" uid="uid://0k4vfkxd4veq" path="res://worlds/wonder_steering/wonder_steering.gd" id="1_m86ni"]
+[ext_resource type="Script" uid="uid://cn07sg7t06y5c" path="res://worlds/wonder_steering/circle_path_modifier.gd" id="2_s7e7c"]
+[ext_resource type="PackedScene" uid="uid://2i6p0ta8bil" path="res://worlds/wonder_steering/point.tscn" id="3_m86ni"]
+
+[node name="WonderSteering" type="Node2D" unique_id=927686046]
+script = ExtResource("1_m86ni")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1964275422]
+unique_name_in_owner = true
+position = Vector2(25, 32)
+offset = Vector2(400, 400)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=384809311]
+layer = -1
+
+[node name="ColorRect" type="ColorRect" parent="CanvasLayer" unique_id=257338544]
+light_mask = 0
+anchors_preset = -1
+anchor_left = 0.37100002
+anchor_top = 0.42200002
+anchor_right = 0.37100002
+anchor_bottom = 0.42200002
+offset_left = -693.2
+offset_top = -652.4
+offset_right = 816.8
+offset_bottom = 652.6
+metadata/_edit_lock_ = true
+
+[node name="triangle_object" parent="." unique_id=1391604594 instance=ExtResource("1_ie702")]
+modulate = Color(0.67756593, 0.009037354, 0.009037354, 1)
+position = Vector2(350, 432)
+scale = Vector2(30, 30)
+
+[node name="CirclePathModifier" type="Node2D" parent="." unique_id=245763151]
+script = ExtResource("2_s7e7c")
+
+[node name="point" parent="CirclePathModifier" unique_id=1380213475 instance=ExtResource("3_m86ni")]
+modulate = Color(0.07804804, 0.9866621, 0.12413616, 1)
+
+[node name="CanvasLayer2" type="CanvasLayer" parent="." unique_id=896212519]
+
+[node name="Panel" type="Panel" parent="CanvasLayer2" unique_id=315639594]
+offset_left = 32.0
+offset_top = 723.0
+offset_right = 452.0
+offset_bottom = 900.0
+
+[node name="GridContainer" type="GridContainer" parent="CanvasLayer2/Panel" unique_id=1824147782]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 16.0
+offset_right = -14.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+columns = 2
+
+[node name="AngleChangeLabel" type="Label" parent="CanvasLayer2/Panel/GridContainer" unique_id=1896024730]
+layout_mode = 2
+text = "AngleChange"
+
+[node name="AngleChangeSlider" type="HSlider" parent="CanvasLayer2/Panel/GridContainer" unique_id=1631527701]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 3.14
+step = 0.01
+value = 0.05
+scrollable = false
+
+[node name="AngVelocityLabel" type="Label" parent="CanvasLayer2/Panel/GridContainer" unique_id=1896024731]
+layout_mode = 2
+text = "AngVelocity"
+
+[node name="AngVelocitySlider" type="HSlider" parent="CanvasLayer2/Panel/GridContainer" unique_id=1631527702]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 3.0
+step = 0.05
+value = 0.6
+scrollable = false
+
+[node name="RadiusLabel" type="Label" parent="CanvasLayer2/Panel/GridContainer" unique_id=1896024732]
+layout_mode = 2
+text = "Radius"
+
+[node name="RadiusSlider" type="HSlider" parent="CanvasLayer2/Panel/GridContainer" unique_id=1631527703]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 10.0
+max_value = 300.0
+value = 100.0
+scrollable = false
+
+[node name="SeekerMaxAcceleration" type="Label" parent="CanvasLayer2/Panel/GridContainer" unique_id=175553418]
+layout_mode = 2
+text = "Max acceleration"
+
+[node name="SeekerMaxAccelerationSlider" type="HSlider" parent="CanvasLayer2/Panel/GridContainer" unique_id=426822026]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1000.0
+value = 40.0
+scrollable = false
+
+[node name="SpeedLimiter" type="Label" parent="CanvasLayer2/Panel/GridContainer" unique_id=1896024733]
+layout_mode = 2
+text = "Speed limiter: no limit"
+
+[node name="SpeedLimiterSlider" type="HSlider" parent="CanvasLayer2/Panel/GridContainer" unique_id=1631527704]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1000.0
+scrollable = false
+
+[connection signal="value_changed" from="CanvasLayer2/Panel/GridContainer/AngleChangeSlider" to="." method="_on_angle_change_slider"]
+[connection signal="value_changed" from="CanvasLayer2/Panel/GridContainer/AngVelocitySlider" to="." method="_on_ang_velocity_slider"]
+[connection signal="value_changed" from="CanvasLayer2/Panel/GridContainer/RadiusSlider" to="." method="_on_radius_slider"]
+[connection signal="value_changed" from="CanvasLayer2/Panel/GridContainer/SeekerMaxAccelerationSlider" to="." method="_on_seeker_max_accel_changed"]
+[connection signal="value_changed" from="CanvasLayer2/Panel/GridContainer/SpeedLimiterSlider" to="." method="_on_speed_limiter_changed"]

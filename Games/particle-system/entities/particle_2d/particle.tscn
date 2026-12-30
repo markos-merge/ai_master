@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://cdpcs52t3mklk"]
+
+[ext_resource type="Script" uid="uid://dpgr4bhi0u485" path="res://entities/particle_2d/particle.gd" id="1_pxd2d"]
+[ext_resource type="Texture2D" uid="uid://dmptihrfgq0t" path="res://assets/drawing_white.svg" id="2_osap4"]
+[ext_resource type="Script" uid="uid://eg1wk7fw17pw" path="res://physics/forces/gravity.gd" id="3_547df"]
+[ext_resource type="Script" uid="uid://cnbtr1tbgere3" path="res://physics/forces/fluid_resistance.gd" id="4_osap4"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_wgj6k"]
+radius = 9.055386
+
+[node name="particle" type="CharacterBody2D" unique_id=905042277]
+script = ExtResource("1_pxd2d")
+metadata/is_player = false
+
+[node name="particle_render" type="Node2D" parent="." unique_id=995835421]
+
+[node name="Coloriser" type="Node2D" parent="particle_render" unique_id=1488841862]
+modulate = Color(0.44363618, 0.44347745, 0, 1)
+
+[node name="Sprite2D" type="Sprite2D" parent="particle_render/Coloriser" unique_id=1799362230]
+scale = Vector2(0.5, 0.46875)
+texture = ExtResource("2_osap4")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1745339783]
+shape = SubResource("CircleShape2D_wgj6k")
+
+[node name="Forces" type="Node" parent="." unique_id=1518471097]
+
+[node name="Gravity" type="Node" parent="Forces" unique_id=480728229]
+script = ExtResource("3_547df")
+
+[node name="Fluid Resistance" type="Node" parent="Forces" unique_id=29402327]
+script = ExtResource("4_osap4")

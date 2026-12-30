@@ -1,0 +1,126 @@
+[gd_scene format=3 uid="uid://ca846fu4dnn77"]
+
+[ext_resource type="PackedScene" uid="uid://betd6ugl1k17b" path="res://entities/triangle_object/triangle_object.tscn" id="1_tri"]
+[ext_resource type="Script" uid="uid://1bofx61rreqx" path="res://worlds/arrive/target.gd" id="2_pa1a0"]
+[ext_resource type="Script" uid="uid://dmgwq2nt4tew5" path="res://worlds/arrive/arrive_scene.gd" id="2_scene"]
+[ext_resource type="Script" uid="uid://clk2pl86ncim4" path="res://steering/arrive_behaviour.gd" id="3_arrive"]
+
+[node name="ArriveScene" type="Node2D" unique_id=277518765]
+script = ExtResource("2_scene")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1819855623]
+unique_name_in_owner = true
+position = Vector2(25, 32)
+offset = Vector2(400, 400)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=537770215]
+layer = -1
+
+[node name="ColorRect" type="ColorRect" parent="CanvasLayer" unique_id=740804278]
+light_mask = 0
+anchors_preset = -1
+anchor_left = 0.37100002
+anchor_top = 0.42200002
+anchor_right = 0.37100002
+anchor_bottom = 0.42200002
+offset_left = -693.2
+offset_top = -652.4
+offset_right = 816.8
+offset_bottom = 652.6
+metadata/_edit_lock_ = true
+
+[node name="Target" type="Node2D" parent="." unique_id=1768811266]
+position = Vector2(880, 430)
+script = ExtResource("2_pa1a0")
+
+[node name="Circle" type="Polygon2D" parent="Target" unique_id=959209527]
+color = Color(0.0862745, 0.862745, 0.34902, 0.85)
+polygon = PackedVector2Array(46, 0, 45.606, 6.004, 44.433, 11.906, 42.498, 17.603, 39.837, 23, 36.494, 28.003, 32.527, 32.527, 28.003, 36.494, 23, 39.837, 17.603, 42.498, 11.906, 44.433, 6.004, 45.606, 0, 46, -6.004, 45.606, -11.906, 44.433, -17.603, 42.498, -23, 39.837, -28.003, 36.494, -32.527, 32.527, -36.494, 28.003, -39.837, 23, -42.498, 17.603, -44.433, 11.906, -45.606, 6.004, -46, 0, -45.606, -6.004, -44.433, -11.906, -42.498, -17.603, -39.837, -23, -36.494, -28.003, -32.527, -32.527, -28.003, -36.494, -23, -39.837, -17.603, -42.498, -11.906, -44.433, -6.004, -45.606, 0, -46, 6.004, -45.606, 11.906, -44.433, 17.603, -42.498, 23, -39.837, 28.003, -36.494, 32.527, -32.527, 36.494, -28.003, 39.837, -23, 42.498, -17.603, 44.433, -11.906, 45.606, -6.004)
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Panel" type="Panel" parent="UI"]
+offset_left = 32.0
+offset_top = 700.0
+offset_right = 452.0
+offset_bottom = 980.0
+
+[node name="GridContainer" type="GridContainer" parent="UI/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 16.0
+offset_right = -14.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="TargetRadiusLabel" type="Label" parent="UI/Panel/GridContainer"]
+layout_mode = 2
+text = "Target radius: 46 px"
+
+[node name="TargetRadiusSlider" type="HSlider" parent="UI/Panel/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 200.0
+step = 1.0
+value = 46.0
+scrollable = false
+
+[node name="SlowRadiusLabel" type="Label" parent="UI/Panel/GridContainer"]
+layout_mode = 2
+text = "Slow radius: 220 px"
+
+[node name="SlowRadiusSlider" type="HSlider" parent="UI/Panel/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 600.0
+step = 5.0
+value = 220.0
+scrollable = false
+
+[node name="MaxSpeedLabel" type="Label" parent="UI/Panel/GridContainer"]
+layout_mode = 2
+text = "Max speed: 280 px/s"
+
+[node name="MaxSpeedSlider" type="HSlider" parent="UI/Panel/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 600.0
+step = 5.0
+value = 280.0
+scrollable = false
+
+[node name="MaxAccelLabel" type="Label" parent="UI/Panel/GridContainer"]
+layout_mode = 2
+text = "Max acceleration: 700 px/s²"
+
+[node name="MaxAccelSlider" type="HSlider" parent="UI/Panel/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 3000.0
+step = 10.0
+value = 700.0
+scrollable = false
+
+
+[node name="triangle_object" parent="." unique_id=1452405352 instance=ExtResource("1_tri")]
+modulate = Color(0.898039, 0.121569, 0.0862745, 1)
+position = Vector2(120, 430)
+scale = Vector2(30, 30)
+
+[node name="ArriveBehaviour" type="Node2D" parent="." unique_id=100048936]
+script = ExtResource("3_arrive")
+trg_node = NodePath("../Target")
+
+[connection signal="value_changed" from="UI/Panel/GridContainer/TargetRadiusSlider" to="." method="_on_trg_radius_changed"]
+[connection signal="value_changed" from="UI/Panel/GridContainer/SlowRadiusSlider" to="." method="_on_slow_radius_changed"]
+[connection signal="value_changed" from="UI/Panel/GridContainer/MaxSpeedSlider" to="." method="_on_max_speed_changed"]
+[connection signal="value_changed" from="UI/Panel/GridContainer/MaxAccelSlider" to="." method="_on_max_accel_changed"]
+

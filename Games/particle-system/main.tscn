@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://c2hol8gsn3xk4"]
 
 [ext_resource type="Script" uid="uid://wgudah2iy5ps" path="res://main.gd" id="1_0xm2m"]
-[ext_resource type="Script" uid="uid://cca3g58w4oj5m" path="res://collision_button.gd" id="2_0xm2m"]
-[ext_resource type="Script" uid="uid://dtgqqt01i5o6s" path="res://collision_world_3d_button.gd" id="3_0xm2m"]
-[ext_resource type="Script" uid="uid://1ph3q6tnsy1o" path="res://behaviour_button.gd" id="4_1bvp3"]
-[ext_resource type="Script" uid="uid://cum6gf5ipc4yx" path="res://wonder_steering_button.gd" id="5_wsbtn"]
-[ext_resource type="Script" uid="uid://bfurkofe0kbtk" path="res://arrive_button.gd" id="6_arrbtn"]
-[ext_resource type="Script" path="res://sphere_bounding_box_button.gd" id="7_sphbtn"]
+[ext_resource type="Script" uid="uid://cca3g58w4oj5m" path="res://ui/collision_button.gd" id="2_0xm2m"]
+[ext_resource type="Script" uid="uid://dtgqqt01i5o6s" path="res://ui/collision_world_3d_button.gd" id="3_0xm2m"]
+[ext_resource type="Script" uid="uid://1ph3q6tnsy1o" path="res://ui/behaviour_button.gd" id="4_1bvp3"]
+[ext_resource type="Script" uid="uid://cum6gf5ipc4yx" path="res://ui/wonder_steering_button.gd" id="5_wsbtn"]
+[ext_resource type="Script" uid="uid://bfurkofe0kbtk" path="res://ui/arrive_button.gd" id="6_arrbtn"]
+[ext_resource type="Script" path="res://ui/sphere_bounding_box_button.gd" id="7_sphbtn"]
 
 [node name="Main" type="Node2D" unique_id=1291768133]
 script = ExtResource("1_0xm2m")
