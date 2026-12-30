@@ -6,15 +6,6 @@
 radius = 7.0
 height = 14.0
 
-[sub_resource type="BoxMesh" id="BoxMesh_bounds"]
-size = Vector3(14, 14, 14)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bounds"]
-transparency = 1
-cull_mode = 2
-shading_mode = 0
-albedo_color = Color(0.25, 0.5, 1, 0.25)
-
 [node name="SphereBoundingBoxScene" type="Node3D" unique_id=243912597]
 script = ExtResource("1_ball")
 
@@ -24,7 +15,7 @@ script = ExtResource("1_ball")
 offset_left = 32.0
 offset_top = 723.0
 offset_right = 452.0
-offset_bottom = 880.0
+offset_bottom = 1050.0
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/Panel" unique_id=867777666]
 layout_mode = 1
@@ -60,26 +51,109 @@ step = 0.1
 value = 7.0
 scrollable = false
 
-[node name="ResolutionHeader" type="HBoxContainer" parent="CanvasLayer/Panel/VBoxContainer" unique_id=406427662]
+[node name="KHeader" type="HBoxContainer" parent="CanvasLayer/Panel/VBoxContainer" unique_id=1590000001]
 layout_mode = 2
 
-[node name="ResolutionLabel" type="Label" parent="CanvasLayer/Panel/VBoxContainer/ResolutionHeader" unique_id=406427663]
+[node name="KLabel" type="Label" parent="CanvasLayer/Panel/VBoxContainer/KHeader" unique_id=1590000002]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Resolution"
+text = "Repulsion K"
 
-[node name="ResolutionValue" type="Label" parent="CanvasLayer/Panel/VBoxContainer/ResolutionHeader" unique_id=406427664]
+[node name="KValue" type="Label" parent="CanvasLayer/Panel/VBoxContainer/KHeader" unique_id=1590000003]
 layout_mode = 2
-text = "10"
+text = "10.0"
 horizontal_alignment = 2
 
-[node name="ResolutionSlider" type="HSlider" parent="CanvasLayer/Panel/VBoxContainer" unique_id=1286147870]
+[node name="KSlider" type="HSlider" parent="CanvasLayer/Panel/VBoxContainer" unique_id=1590000004]
 layout_mode = 2
 size_flags_horizontal = 3
-min_value = 1.0
-max_value = 50.0
+max_value = 1000.0
 step = 1.0
 value = 10.0
+scrollable = false
+
+[node name="PowerHeader" type="HBoxContainer" parent="CanvasLayer/Panel/VBoxContainer" unique_id=1590000005]
+layout_mode = 2
+
+[node name="PowerLabel" type="Label" parent="CanvasLayer/Panel/VBoxContainer/PowerHeader" unique_id=1590000006]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Repulsion Power"
+
+[node name="PowerValue" type="Label" parent="CanvasLayer/Panel/VBoxContainer/PowerHeader" unique_id=1590000007]
+layout_mode = 2
+text = "2.0"
+horizontal_alignment = 2
+
+[node name="PowerSlider" type="HSlider" parent="CanvasLayer/Panel/VBoxContainer" unique_id=1590000008]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 5.0
+step = 0.1
+value = 2.0
+scrollable = false
+
+[node name="AttractionKHeader" type="HBoxContainer" parent="CanvasLayer/Panel/VBoxContainer" unique_id=1590000009]
+layout_mode = 2
+
+[node name="AttractionKLabel" type="Label" parent="CanvasLayer/Panel/VBoxContainer/AttractionKHeader" unique_id=1590000010]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Attraction K"
+
+[node name="AttractionKValue" type="Label" parent="CanvasLayer/Panel/VBoxContainer/AttractionKHeader" unique_id=1590000011]
+layout_mode = 2
+text = "1.0"
+horizontal_alignment = 2
+
+[node name="AttractionKSlider" type="HSlider" parent="CanvasLayer/Panel/VBoxContainer" unique_id=1590000012]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 100.0
+step = 0.1
+value = 1.0
+scrollable = false
+
+[node name="AttractionPowerHeader" type="HBoxContainer" parent="CanvasLayer/Panel/VBoxContainer" unique_id=1590000013]
+layout_mode = 2
+
+[node name="AttractionPowerLabel" type="Label" parent="CanvasLayer/Panel/VBoxContainer/AttractionPowerHeader" unique_id=1590000014]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Attraction Power"
+
+[node name="AttractionPowerValue" type="Label" parent="CanvasLayer/Panel/VBoxContainer/AttractionPowerHeader" unique_id=1590000015]
+layout_mode = 2
+text = "1.0"
+horizontal_alignment = 2
+
+[node name="AttractionPowerSlider" type="HSlider" parent="CanvasLayer/Panel/VBoxContainer" unique_id=1590000016]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 5.0
+step = 0.1
+value = 1.0
+scrollable = false
+
+[node name="FrictionHeader" type="HBoxContainer" parent="CanvasLayer/Panel/VBoxContainer" unique_id=1590000017]
+layout_mode = 2
+
+[node name="FrictionLabel" type="Label" parent="CanvasLayer/Panel/VBoxContainer/FrictionHeader" unique_id=1590000018]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Friction"
+
+[node name="FrictionValue" type="Label" parent="CanvasLayer/Panel/VBoxContainer/FrictionHeader" unique_id=1590000019]
+layout_mode = 2
+text = "0.50"
+horizontal_alignment = 2
+
+[node name="FrictionSlider" type="HSlider" parent="CanvasLayer/Panel/VBoxContainer" unique_id=1590000020]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 0.5
 scrollable = false
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=2042566390]
@@ -93,9 +167,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.44691, 8.52697, -7.737467)
 transparency = 0.8
 mesh = SubResource("SphereMesh_x0n4y")
 
-[node name="BoundingBox" type="MeshInstance3D" parent="." unique_id=1956459794]
-mesh = SubResource("BoxMesh_bounds")
-surface_material_override/0 = SubResource("StandardMaterial3D_bounds")
-
 [connection signal="value_changed" from="CanvasLayer/Panel/VBoxContainer/BallSizeSlider" to="." method="_on_ball_size_changed"]
-[connection signal="value_changed" from="CanvasLayer/Panel/VBoxContainer/ResolutionSlider" to="." method="_on_resolution_changed"]
+[connection signal="value_changed" from="CanvasLayer/Panel/VBoxContainer/KSlider" to="." method="_on_k_changed"]
+[connection signal="value_changed" from="CanvasLayer/Panel/VBoxContainer/PowerSlider" to="." method="_on_power_changed"]
+[connection signal="value_changed" from="CanvasLayer/Panel/VBoxContainer/AttractionKSlider" to="." method="_on_attraction_k_changed"]
+[connection signal="value_changed" from="CanvasLayer/Panel/VBoxContainer/AttractionPowerSlider" to="." method="_on_attraction_power_changed"]
+[connection signal="value_changed" from="CanvasLayer/Panel/VBoxContainer/FrictionSlider" to="." method="_on_friction_changed"]
