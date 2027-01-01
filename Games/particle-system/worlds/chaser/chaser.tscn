@@ -1,0 +1,488 @@
+[gd_scene format=3 uid="uid://qf2u0k6orbri"]
+
+[ext_resource type="Script" uid="uid://6turlx8t3no0" path="res://worlds/chaser/obstacles/obstacle.gd" id="2_obstacle"]
+[ext_resource type="PackedScene" uid="uid://cy36aygvs66pn" path="res://addons/gdquest_gobot/gobot_skin.tscn" id="2_qv88n"]
+[ext_resource type="PackedScene" uid="uid://prh35jb6tjtd" path="res://addons/gdquest_sophia/sophia_skin.tscn" id="3_mrh8f"]
+[ext_resource type="Script" uid="uid://dxxxqglh8qhpl" path="res://worlds/chaser/player.gd" id="4_player"]
+[ext_resource type="Script" uid="uid://dhlhm28nb42u" path="res://worlds/chaser/ai_player.gd" id="5_ai"]
+[ext_resource type="Script" path="res://worlds/chaser/obstacles/sensor.gd" id="6_sensor"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_chaser"]
+sky_top_color = Color(0.35, 0.55, 0.85, 1)
+sky_horizon_color = Color(0.68, 0.78, 0.88, 1)
+ground_bottom_color = Color(0.2, 0.3, 0.2, 1)
+ground_horizon_color = Color(0.68, 0.78, 0.88, 1)
+
+[sub_resource type="Sky" id="Sky_chaser"]
+sky_material = SubResource("ProceduralSkyMaterial_chaser")
+
+[sub_resource type="Environment" id="Environment_chaser"]
+background_mode = 2
+sky = SubResource("Sky_chaser")
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
+albedo_color = Color(0.42, 0.6, 0.36, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+material = SubResource("StandardMaterial3D_floor")
+size = Vector3(64, 1, 64)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(64, 1, 64)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b01q5"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_7jlr3"]
+material = SubResource("StandardMaterial3D_b01q5")
+size = Vector3(64, 5, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gqffr"]
+size = Vector3(64, 5, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_x"]
+material = SubResource("StandardMaterial3D_b01q5")
+size = Vector3(1, 5, 64)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_x"]
+size = Vector3(1, 5, 64)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_obstacle"]
+albedo_color = Color(0.55, 0.38, 0.24, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_obstacle_1"]
+material = SubResource("StandardMaterial3D_obstacle")
+size = Vector3(2, 1.25, 1.75)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obstacle_1"]
+size = Vector3(2, 1.25, 1.75)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sensor_1"]
+size = Vector3(4, 1.25, 3.75)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obstacle_2"]
+material = SubResource("StandardMaterial3D_obstacle")
+size = Vector3(2.75, 1.5, 2.75)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obstacle_2"]
+size = Vector3(2.75, 1.5, 2.75)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sensor_2"]
+size = Vector3(4.75, 1.5, 4.75)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obstacle_3"]
+material = SubResource("StandardMaterial3D_obstacle")
+size = Vector3(3.5, 2.75, 2.25)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obstacle_3"]
+size = Vector3(3.5, 2.75, 2.25)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sensor_3"]
+size = Vector3(5.5, 2.75, 4.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obstacle_4"]
+material = SubResource("StandardMaterial3D_obstacle")
+size = Vector3(3, 3.5, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obstacle_4"]
+size = Vector3(3, 3.5, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sensor_4"]
+size = Vector3(5, 3.5, 4.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obstacle_5"]
+material = SubResource("StandardMaterial3D_obstacle")
+size = Vector3(3, 1.25, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obstacle_5"]
+size = Vector3(3, 1.25, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sensor_5"]
+size = Vector3(5, 1.25, 5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obstacle_6"]
+material = SubResource("StandardMaterial3D_obstacle")
+size = Vector3(2.75, 3.75, 3.25)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obstacle_6"]
+size = Vector3(2.75, 3.75, 3.25)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sensor_6"]
+size = Vector3(4.75, 3.75, 5.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obstacle_7"]
+material = SubResource("StandardMaterial3D_obstacle")
+size = Vector3(2.75, 3, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obstacle_7"]
+size = Vector3(2.75, 3, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sensor_7"]
+size = Vector3(4.75, 3, 5.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obstacle_8"]
+material = SubResource("StandardMaterial3D_obstacle")
+size = Vector3(2.25, 1.75, 2.25)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obstacle_8"]
+size = Vector3(2.25, 1.75, 2.25)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sensor_8"]
+size = Vector3(4.25, 1.75, 4.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obstacle_9"]
+material = SubResource("StandardMaterial3D_obstacle")
+size = Vector3(2.5, 3, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obstacle_9"]
+size = Vector3(2.5, 3, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sensor_9"]
+size = Vector3(4.5, 3, 4.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obstacle_10"]
+material = SubResource("StandardMaterial3D_obstacle")
+size = Vector3(3, 2.75, 2.75)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obstacle_10"]
+size = Vector3(3, 2.75, 2.75)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sensor_10"]
+size = Vector3(5, 2.75, 4.75)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.35
+height = 1.45
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ai"]
+radius = 0.35
+height = 1.85
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_sensor_z"]
+size = Vector3(64, 5, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_sensor_x"]
+size = Vector3(2, 5, 64)
+
+[node name="Chaser" type="Node3D" unique_id=147206610]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=76707038]
+environment = SubResource("Environment_chaser")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1301511148]
+transform = Transform3D(0.5, -0.75, 0.4330126, 0, 0.5, 0.8660255, -0.8660254, -0.4330128, 0.25, 0, 5, 0)
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=699501956]
+transform = Transform3D(-5.10741e-10, 0.9999318, -0.011684231, 4.3708408e-08, 0.011684231, 0.9999318, 1, 6.3881535e-15, -4.3711392e-08, -0.5138626, 42.38043, -1.0085802)
+fov = 78.74999
+
+[node name="Floor" type="MeshInstance3D" parent="." unique_id=1558181147]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("BoxMesh_floor")
+
+[node name="FloorBody" type="StaticBody3D" parent="Floor" unique_id=2016931511]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor/FloorBody" unique_id=1508601141]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="Walls" type="StaticBody3D" parent="." unique_id=836911753]
+
+[node name="MinusZ" type="MeshInstance3D" parent="Walls" unique_id=370929541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -32)
+mesh = SubResource("BoxMesh_7jlr3")
+
+[node name="MinusZShape" type="CollisionShape3D" parent="Walls" unique_id=1727865879]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -32)
+shape = SubResource("BoxShape3D_gqffr")
+
+[node name="PlusZ" type="MeshInstance3D" parent="Walls" unique_id=164985479]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 32)
+mesh = SubResource("BoxMesh_7jlr3")
+
+[node name="PlusZShape" type="CollisionShape3D" parent="Walls" unique_id=1505342616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 32)
+shape = SubResource("BoxShape3D_gqffr")
+
+[node name="MinusX" type="MeshInstance3D" parent="Walls" unique_id=1176500001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 2.5, 0)
+mesh = SubResource("BoxMesh_wall_x")
+
+[node name="MinusXShape" type="CollisionShape3D" parent="Walls" unique_id=1176500002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 2.5, 0)
+shape = SubResource("BoxShape3D_wall_x")
+
+[node name="PlusX" type="MeshInstance3D" parent="Walls" unique_id=1176500003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 2.5, 0)
+mesh = SubResource("BoxMesh_wall_x")
+
+[node name="PlusXShape" type="CollisionShape3D" parent="Walls" unique_id=1176500004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 2.5, 0)
+shape = SubResource("BoxShape3D_wall_x")
+
+[node name="MinusZSensor" type="Area3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -31.5)
+script = ExtResource("6_sensor")
+target_path = NodePath("../MinusZ")
+collision_layer = 0
+monitorable = false
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/MinusZSensor"]
+shape = SubResource("BoxShape3D_wall_sensor_z")
+
+[node name="PlusZSensor" type="Area3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 31.5)
+script = ExtResource("6_sensor")
+target_path = NodePath("../PlusZ")
+collision_layer = 0
+monitorable = false
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/PlusZSensor"]
+shape = SubResource("BoxShape3D_wall_sensor_z")
+
+[node name="MinusXSensor" type="Area3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.5, 2.5, 0)
+script = ExtResource("6_sensor")
+target_path = NodePath("../MinusX")
+collision_layer = 0
+monitorable = false
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/MinusXSensor"]
+shape = SubResource("BoxShape3D_wall_sensor_x")
+
+[node name="PlusXSensor" type="Area3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 2.5, 0)
+script = ExtResource("6_sensor")
+target_path = NodePath("../PlusX")
+collision_layer = 0
+monitorable = false
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/PlusXSensor"]
+shape = SubResource("BoxShape3D_wall_sensor_x")
+
+[node name="Obstacles" type="Node3D" parent="." unique_id=529096342]
+
+[node name="Obstacle1" type="StaticBody3D" parent="Obstacles" unique_id=1327775008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, 2.25)
+script = ExtResource("2_obstacle")
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/Obstacle1" unique_id=1793731253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+mesh = SubResource("BoxMesh_obstacle_1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle1" unique_id=414688628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+shape = SubResource("BoxShape3D_obstacle_1")
+
+[node name="Sensor" type="Area3D" parent="Obstacles/Obstacle1" unique_id=1674989736]
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle1/Sensor" unique_id=222516454]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+shape = SubResource("BoxShape3D_sensor_1")
+
+[node name="Obstacle2" type="StaticBody3D" parent="Obstacles" unique_id=1885269638]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.75, 0, -2.25)
+script = ExtResource("2_obstacle")
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/Obstacle2" unique_id=746374432]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+mesh = SubResource("BoxMesh_obstacle_2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle2" unique_id=1380103534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_obstacle_2")
+
+[node name="Sensor" type="Area3D" parent="Obstacles/Obstacle2" unique_id=1059991507]
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle2/Sensor" unique_id=2053987691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_sensor_2")
+
+[node name="Obstacle3" type="StaticBody3D" parent="Obstacles" unique_id=658304158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -4)
+script = ExtResource("2_obstacle")
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/Obstacle3" unique_id=2054468649]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
+mesh = SubResource("BoxMesh_obstacle_3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle3" unique_id=2059954138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
+shape = SubResource("BoxShape3D_obstacle_3")
+
+[node name="Sensor" type="Area3D" parent="Obstacles/Obstacle3" unique_id=215778908]
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle3/Sensor" unique_id=849927118]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
+shape = SubResource("BoxShape3D_sensor_3")
+
+[node name="Obstacle4" type="StaticBody3D" parent="Obstacles" unique_id=1745086122]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, 17.25)
+script = ExtResource("2_obstacle")
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/Obstacle4" unique_id=1439063404]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+mesh = SubResource("BoxMesh_obstacle_4")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle4" unique_id=2004174404]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+shape = SubResource("BoxShape3D_obstacle_4")
+
+[node name="Sensor" type="Area3D" parent="Obstacles/Obstacle4" unique_id=771777904]
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle4/Sensor" unique_id=1436635056]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+shape = SubResource("BoxShape3D_sensor_4")
+
+[node name="Obstacle5" type="StaticBody3D" parent="Obstacles" unique_id=2104908261]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.75, 0, -21.75)
+script = ExtResource("2_obstacle")
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/Obstacle5" unique_id=494536631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+mesh = SubResource("BoxMesh_obstacle_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle5" unique_id=996739703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+shape = SubResource("BoxShape3D_obstacle_5")
+
+[node name="Sensor" type="Area3D" parent="Obstacles/Obstacle5" unique_id=514990600]
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle5/Sensor" unique_id=188752647]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+shape = SubResource("BoxShape3D_sensor_5")
+
+[node name="Obstacle6" type="StaticBody3D" parent="Obstacles" unique_id=1890196882]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.75, 0, 22.75)
+script = ExtResource("2_obstacle")
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/Obstacle6" unique_id=1305671527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.88, 0)
+mesh = SubResource("BoxMesh_obstacle_6")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle6" unique_id=1641222120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.88, 0)
+shape = SubResource("BoxShape3D_obstacle_6")
+
+[node name="Sensor" type="Area3D" parent="Obstacles/Obstacle6" unique_id=2039788699]
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle6/Sensor" unique_id=943409517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.88, 0)
+shape = SubResource("BoxShape3D_sensor_6")
+
+[node name="Obstacle7" type="StaticBody3D" parent="Obstacles" unique_id=938492470]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, 2.5)
+script = ExtResource("2_obstacle")
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/Obstacle7" unique_id=702352866]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("BoxMesh_obstacle_7")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle7" unique_id=786193618]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_obstacle_7")
+
+[node name="Sensor" type="Area3D" parent="Obstacles/Obstacle7" unique_id=1952015073]
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle7/Sensor" unique_id=1201084694]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_sensor_7")
+
+[node name="Obstacle8" type="StaticBody3D" parent="Obstacles" unique_id=1773112863]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0, 13.5)
+script = ExtResource("2_obstacle")
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/Obstacle8" unique_id=2030519922]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
+mesh = SubResource("BoxMesh_obstacle_8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle8" unique_id=1898061948]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
+shape = SubResource("BoxShape3D_obstacle_8")
+
+[node name="Sensor" type="Area3D" parent="Obstacles/Obstacle8" unique_id=1071135493]
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle8/Sensor" unique_id=1697585520]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
+shape = SubResource("BoxShape3D_sensor_8")
+
+[node name="Obstacle9" type="StaticBody3D" parent="Obstacles" unique_id=731130750]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.75, 0, -16)
+script = ExtResource("2_obstacle")
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/Obstacle9" unique_id=1503957727]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("BoxMesh_obstacle_9")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle9" unique_id=1877527146]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_obstacle_9")
+
+[node name="Sensor" type="Area3D" parent="Obstacles/Obstacle9" unique_id=1020832419]
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle9/Sensor" unique_id=108988901]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_sensor_9")
+
+[node name="Obstacle10" type="StaticBody3D" parent="Obstacles" unique_id=731058136]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 22)
+script = ExtResource("2_obstacle")
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/Obstacle10" unique_id=1635266371]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
+mesh = SubResource("BoxMesh_obstacle_10")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle10" unique_id=2050846957]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
+shape = SubResource("BoxShape3D_obstacle_10")
+
+[node name="Sensor" type="Area3D" parent="Obstacles/Obstacle10" unique_id=356736093]
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Obstacle10/Sensor" unique_id=1553589125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
+shape = SubResource("BoxShape3D_sensor_10")
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1458419632]
+script = ExtResource("4_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=1370270806]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.725, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="GobotSkin" parent="Player" unique_id=387738634 instance=ExtResource("2_qv88n")]
+
+[node name="AiControlledPlayer" type="CharacterBody3D" parent="." unique_id=1377572985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.742296)
+script = ExtResource("5_ai")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AiControlledPlayer" unique_id=68153244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0)
+shape = SubResource("CapsuleShape3D_ai")
+
+[node name="SophiaSkin" parent="AiControlledPlayer" unique_id=558452309 instance=ExtResource("3_mrh8f")]

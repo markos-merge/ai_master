@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://cum6gf5ipc4yx" path="res://ui/wonder_steering_button.gd" id="5_wsbtn"]
 [ext_resource type="Script" uid="uid://bfurkofe0kbtk" path="res://ui/arrive_button.gd" id="6_arrbtn"]
 [ext_resource type="Script" path="res://ui/sphere_bounding_box_button.gd" id="7_sphbtn"]
+[ext_resource type="Script" path="res://ui/chaser_button.gd" id="8_chaserbtn"]
 
 [node name="Main" type="Node2D" unique_id=1291768133]
 script = ExtResource("1_0xm2m")
@@ -95,9 +96,21 @@ custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
 script = ExtResource("7_sphbtn")
 
+[node name="ChaserLabel" type="Label" parent="MasterGui/GridContainer" unique_id=1085951810]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Chaser"
+vertical_alignment = 1
+
+[node name="ChaserButton" type="Button" parent="MasterGui/GridContainer" unique_id=296284942]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+script = ExtResource("8_chaserbtn")
+
 [connection signal="pressed" from="MasterGui/GridContainer/CollisionButton" to="MasterGui/GridContainer/CollisionButton" method="_on_pressed"]
 [connection signal="pressed" from="MasterGui/GridContainer/CollisionWorld3DButton" to="MasterGui/GridContainer/CollisionWorld3DButton" method="_on_pressed"]
 [connection signal="pressed" from="MasterGui/GridContainer/BehaviourButton" to="MasterGui/GridContainer/BehaviourButton" method="_on_pressed"]
 [connection signal="pressed" from="MasterGui/GridContainer/WonderSteeringButton" to="MasterGui/GridContainer/WonderSteeringButton" method="_on_pressed"]
 [connection signal="pressed" from="MasterGui/GridContainer/ArriveButton" to="MasterGui/GridContainer/ArriveButton" method="_on_pressed"]
 [connection signal="pressed" from="MasterGui/GridContainer/SphereButton" to="MasterGui/GridContainer/SphereButton" method="_on_pressed"]
+[connection signal="pressed" from="MasterGui/GridContainer/ChaserButton" to="MasterGui/GridContainer/ChaserButton" method="_on_pressed"]
