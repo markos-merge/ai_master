@@ -1,7 +1,7 @@
 extends Node
-## Collision avoidance (3D): steer around obstacles sensed by the expanded
-## Area3D boxes (meta `near_obstacle`) and any static body / wall found by a
-## lookahead ray along the agent's travel direction.
+## Collision avoidance (3D): steer around every object in the agent's
+## `close_objects` dictionary (filled by the Area3D sensors) plus any static
+## body / wall found by a lookahead ray along the agent's travel direction.
 
 @export var _lookahead: float = 2.5
 @export var _ray_height: float = 0.9
@@ -31,17 +31,18 @@ func compute_direction(agent: CharacterBody3D, travel_dir: Vector3) -> Vector3:
 	travel_dir = travel_dir.normalized()
 	var avoidance := Vector3.ZERO
 
-	if agent.has_meta(&"near_obstacle"):
-		var obstacle = agent.get_meta(&"near_obstacle")
-		if obstacle is Node3D:
-			var normal := _obstacle_normal(agent, obstacle)
-			if normal.length_squared() > 0.0001:
-				var tangent := Vector3.UP.cross(normal)
-				if tangent.length_squared() < 0.0001:
-					tangent = Vector3.RIGHT
-				if tangent.dot(travel_dir) < 0.0:
-					tangent = -tangent
-				avoidance += normal * 0.5 + tangent
+	var close_objects: Dictionary = agent.get("close_objects") if "close_objects" in agent else {}
+	for obstacle in close_objects:
+		if not (obstacle is Node3D):
+			continue
+		var normal := _obstacle_normal(agent, obstacle)
+		if normal.length_squared() > 0.0001:
+			var tangent := Vector3.UP.cross(normal)
+			if tangent.length_squared() < 0.0001:
+				tangent = Vector3.RIGHT
+			if tangent.dot(travel_dir) < 0.0:
+				tangent = -tangent
+			avoidance += normal * 0.5 + tangent
 
 	var hit := _raycast_ahead(agent, travel_dir)
 	if not hit.is_empty():

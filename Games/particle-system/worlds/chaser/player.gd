@@ -46,7 +46,19 @@ func _movement_direction(input_vector: Vector2) -> Vector3:
 	var direction: Vector3
 	if camera != null:
 		var camera_basis := camera.global_transform.basis
-		direction = camera_basis.x * input_vector.x + camera_basis.z * input_vector.y
+		# Project forward/right onto the ground and normalize each separately,
+		# otherwise a steep top-down camera makes W/S nearly zero and kills
+		# diagonal movement.
+		var forward := -camera_basis.z
+		forward.y = 0.0
+		if forward.length_squared() < 0.0001:
+			forward = camera_basis.y
+			forward.y = 0.0
+		forward = forward.normalized()
+		var right := camera_basis.x
+		right.y = 0.0
+		right = right.normalized()
+		direction = right * input_vector.x - forward * input_vector.y
 	else:
 		direction = Vector3(input_vector.x, 0.0, input_vector.y)
 	direction.y = 0.0

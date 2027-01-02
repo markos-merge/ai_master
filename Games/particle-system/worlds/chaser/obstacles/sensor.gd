@@ -1,6 +1,7 @@
 extends Area3D
-## Sensor area for a wall: marks any CharacterBody3D that enters it with
-## the `near_obstacle` meta pointing at the target wall node.
+## Sensor area for obstacles and walls: adds its target to any
+## CharacterBody3D's `close_objects` dictionary while the body is inside,
+## and removes it on exit.
 
 @export var target_path: NodePath = ^""
 
@@ -13,11 +14,12 @@ func _ready() -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if body is CharacterBody3D and is_instance_valid(_target):
-		body.set_meta(&"near_obstacle", _target)
+	if body is CharacterBody3D and is_instance_valid(_target) and "close_objects" in body:
+		var close_objects: Dictionary = body.get("close_objects")
+		close_objects[_target] = true
 
 
 func _on_body_exited(body: Node3D) -> void:
-	if body is CharacterBody3D and is_instance_valid(_target):
-		if body.has_meta(&"near_obstacle") and body.get_meta(&"near_obstacle") == _target:
-			body.remove_meta(&"near_obstacle")
+	if body is CharacterBody3D and is_instance_valid(_target) and "close_objects" in body:
+		var close_objects: Dictionary = body.get("close_objects")
+		close_objects.erase(_target)

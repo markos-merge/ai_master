@@ -1,6 +1,6 @@
 [gd_scene load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://worlds/chaser/obstacles/obstacle.gd" id="1_obstacle"]
+[ext_resource type="Script" path="res://worlds/chaser/obstacles/sensor.gd" id="1_sensor"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_obstacle"]
 albedo_color = Color(0.55, 0.38, 0.24, 1)
@@ -17,7 +17,6 @@ size = Vector3(2, 2, 2)
 size = Vector3(4, 2, 4)
 
 [node name="Obstacle" type="StaticBody3D"]
-script = ExtResource("1_obstacle")
 
 [node name="Mesh" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
@@ -28,6 +27,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("BoxShape3D_obstacle")
 
 [node name="Sensor" type="Area3D" parent="."]
+script = ExtResource("1_sensor")
+target_path = NodePath("..")
 monitorable = false
 collision_layer = 0
 collision_mask = 1
