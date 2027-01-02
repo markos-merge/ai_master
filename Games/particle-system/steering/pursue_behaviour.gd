@@ -1,12 +1,6 @@
 extends Node
-## Pursue: seek the target's predicted future position.
-##
-## Uses the acceleration form from the movement slides: the prediction time
-## shrinks as the pursuer closes, and is capped by `_max_prediction` so a
-## distant target is not chased at an absurd look-ahead.
 
 @export var _target: Node2D = null
-## Node that reports the target's velocity, normally the PathFollow2D.
 @export var _velocity_source: Node = null
 @export var _max_accel: float = 100.0
 @export_range(0.0, 5.0, 0.05) var _max_prediction: float = 1.0

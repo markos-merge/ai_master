@@ -1,9 +1,4 @@
 extends Node2D
-## Arrive steering: the agent slows down inside `slow_radius` and stops once
-## its centre is inside `trg_radius`, instead of shooting past the target.
-##
-## Same contract as the other behaviours: `apply_force(agent)` returns a force
-## (acceleration scaled by the agent's mass) for the current physics frame.
 
 @export var trg_node: Node2D = null
 @export var trg_radius: float = 46.0
@@ -16,8 +11,6 @@ extends Node2D
 
 @onready var dt: float = Engine.time_scale / Engine.physics_ticks_per_second
 
-## Slow radius is always kept strictly bigger than the target radius, even when
-## the values are set from the inspector and the scene UI is bypassed.
 func _effective_slow_radius() -> float:
 	return maxf(slow_radius, trg_radius + 0.001)
 
